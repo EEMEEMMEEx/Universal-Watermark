@@ -16,20 +16,25 @@ import androidx.core.app.NotificationCompat
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
+import com.universalwatermark.BuildConfig
+import com.universalwatermark.data.ImageFormat
+import com.universalwatermark.data.SettingsRepository
+import com.universalwatermark.data.local.datastore.UserProfileDataStore
 import com.universalwatermark.data.local.db.dao.WatermarkHistoryDao
-import com.universalwatermark.data.local.db.dao.WatermarkTemplateDao
 import com.universalwatermark.data.local.db.entity.WatermarkHistoryEntity
-import com.universalwatermark.domain.model.WatermarkPosition
-import com.universalwatermark.domain.model.WatermarkStyle
+import com.universalwatermark.engine.crypto.CryptoManager
+import com.universalwatermark.engine.crypto.JpegPayloadHasher
+import com.universalwatermark.engine.crypto.PhotoVerifier
+import com.universalwatermark.engine.metadata.ExifWriter
 import com.universalwatermark.engine.metadata.MetadataCollector
 import com.universalwatermark.engine.renderer.WatermarkRenderer
-import com.universalwatermark.engine.template.TemplateEngine
+import com.universalwatermark.util.FileNameGenerator
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
-import java.io.File
+import org.json.JSONObject
 
 @HiltWorker
 class WatermarkWorker @AssistedInject constructor(
@@ -38,27 +43,30 @@ class WatermarkWorker @AssistedInject constructor(
     private val metadataCollector: MetadataCollector,
     private val watermarkRenderer: WatermarkRenderer,
     private val historyDao: WatermarkHistoryDao,
-    private val settingsDataStore: com.universalwatermark.data.local.datastore.SettingsDataStore,
-    private val userProfileDataStore: com.universalwatermark.data.local.datastore.UserProfileDataStore,
-    private val cryptoManager: com.universalwatermark.engine.crypto.CryptoManager
+    private val settingsRepository: SettingsRepository,
+    private val userProfileDataStore: UserProfileDataStore,
+    private val cryptoManager: CryptoManager
 ) : CoroutineWorker(context, workerParams) {
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         val imageUriString = inputData.getString("IMAGE_URI") ?: return@withContext Result.failure()
+        val forceReprocess = inputData.getBoolean("FORCE_REPROCESS", false)
+        val batchIndex = inputData.getInt("BATCH_INDEX", 1)
         val imageUri = Uri.parse(imageUriString)
 
         try {
-            // 0. Check if already processed
-            val existing = historyDao.getHistoryByUri(imageUriString)
-            if (existing != null && existing.status == "SUCCESS") {
-                return@withContext Result.success() // Already processed
+            // 0. Check if already processed (skipped when batch reprocessing)
+            if (!forceReprocess) {
+                val existing = historyDao.getHistoryByUri(imageUriString)
+                if (existing != null && existing.status == "SUCCESS") {
+                    return@withContext Result.success()
+                }
             }
 
             // 1. Collect Metadata
             val metadata = metadataCollector.collectMetadata(imageUri)
 
             // 2. Fetch User Settings & Toggles
-            val settingsRepository = com.universalwatermark.data.SettingsRepository(context)
             val settings = settingsRepository.cameraSettingsFlow.first()
 
             val logoBitmap = if (settings.customLogoPath != null) {
@@ -135,20 +143,32 @@ class WatermarkWorker @AssistedInject constructor(
 
             // 4. Output File Setup using MediaStore (to show in Gallery)
             val noteValue = settings.customNote.trim()
-            val safeNoteName = if (settings.isNoteEnabled && noteValue.isNotBlank()) {
+            val safeFolderName = if (settings.isNoteEnabled && noteValue.isNotBlank()) {
                 noteValue.replace("[\\\\/:*?\"<>|]".toRegex(), "_")
             } else {
-                "WM"
+                ""
             }
-            
-            val dateFormatForFile = java.text.SimpleDateFormat("yyyyMMdd_HHmmss", java.util.Locale.US)
-            val dateString = dateFormatForFile.format(java.util.Date())
-            val fileName = "${safeNoteName}_${dateString}.jpg"
-            val subFolder = if (safeNoteName != "WM") "/$safeNoteName" else ""
- 
+            val subFolder = if (safeFolderName.isNotBlank()) "/$safeFolderName" else ""
+
+            val (fileExt, mimeType) = when (settings.imageFormat) {
+                ImageFormat.JPEG -> "jpg" to "image/jpeg"
+                ImageFormat.PNG -> "png" to "image/png"
+                ImageFormat.WEBP -> "webp" to "image/webp"
+            }
+
+            val baseFileName = FileNameGenerator.generateFileName(
+                format = settings.fileNameFormat,
+                date = dateObj,
+                note = settings.customNote,
+                address = metadata["ADDRESS"] ?: "",
+                index = batchIndex,
+                tags = settings.tags
+            )
+            val fileName = "${baseFileName}.${fileExt}"
+
             val contentValues = ContentValues().apply {
                 put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
-                put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+                put(MediaStore.Images.Media.MIME_TYPE, mimeType)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/UniversalWatermark" + subFolder)
                     put(MediaStore.Images.Media.IS_PENDING, 1)
@@ -160,46 +180,77 @@ class WatermarkWorker @AssistedInject constructor(
                 ?: return@withContext Result.failure()
 
             // 5. Render Watermark
-            val outputStream = resolver.openOutputStream(outputUri) ?: return@withContext Result.failure()
-            val renderResult = watermarkRenderer.render(imageUri, outputStream, config)
+            val outputStream = resolver.openOutputStream(outputUri) ?: run {
+                try { resolver.delete(outputUri, null, null) } catch (_: Exception) {}
+                return@withContext Result.failure()
+            }
+            val renderResult = watermarkRenderer.render(
+                sourceUri = imageUri,
+                outputStream = outputStream,
+                config = config,
+                imageFormat = settings.imageFormat,
+                compressionQuality = settings.compressionQuality
+            )
             
             if (renderResult.isSuccess) {
-                // 5.5 Generate Hash and Signature (BEFORE removing IS_PENDING)
+                // 5.5 Generate Streaming Non-APP1 Hash and Signature for JPEG (BEFORE removing IS_PENDING)
                 var finalMetadataJson = metadata.toString()
-                try {
-                    val renderedInputStream = resolver.openInputStream(outputUri)
-                    val bytesToHash = renderedInputStream?.readBytes() ?: ByteArray(0)
-                    renderedInputStream?.close()
+                if (settings.imageFormat == ImageFormat.JPEG) {
+                    try {
+                        val imageHash = resolver.openInputStream(outputUri)?.use { stream ->
+                            JpegPayloadHasher.hashNonApp1(stream)
+                        }
 
-                    if (bytesToHash.isNotEmpty()) {
-                        val hashBase64 = cryptoManager.generateHash(bytesToHash)
-                        val signature = cryptoManager.signData(hashBase64)
-                        val publicKey = cryptoManager.getPublicKeyBase64()
+                        if (!imageHash.isNullOrBlank()) {
+                            val userName = userProfileDataStore.userName.first()
+                            val artistName = if (userName.isNotBlank()) userName else "Universal Watermark User"
+                            val softwareName = "Universal Watermark v${BuildConfig.VERSION_NAME}"
+                            val capturedAtIso = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", java.util.Locale.US).format(dateObj)
+                            val gpsSummary = metadata["GPS"] ?: ""
 
-                        val signatureJson = """{"hash":"$hashBase64","signature":"$signature","publicKey":"$publicKey"}"""
+                            val canonicalPayload = PhotoVerifier.buildCanonicalPayload(
+                                version = 2,
+                                imageHash = imageHash,
+                                capturedAt = capturedAtIso,
+                                gps = gpsSummary,
+                                artist = artistName,
+                                software = softwareName
+                            )
 
-                        val userName = userProfileDataStore.userName.first()
-                        val artistName = if (userName.isNotBlank()) userName else "Universal Watermark User"
-                        
-                        val lat = metadata["LATITUDE"]?.toDoubleOrNull()
-                        val lon = metadata["LONGITUDE"]?.toDoubleOrNull()
-                        val alt = metadata["ALTITUDE"]?.toDoubleOrNull()
+                            val signature = cryptoManager.signData(canonicalPayload)
+                            val publicKey = cryptoManager.getPublicKeyBase64()
 
-                        com.universalwatermark.engine.metadata.ExifWriter.writeSignatureAndCloneExif(
-                            context = context, 
-                            originalUri = imageUri,
-                            outputUri = outputUri, 
-                            signatureJson = signatureJson,
-                            artistName = artistName,
-                            lat = lat,
-                            lon = lon,
-                            alt = alt
-                        )
-                        
-                        finalMetadataJson = "$metadata, SIGNATURE_EMBEDDED: $signature"
+                            val signatureJson = JSONObject().apply {
+                                put("v", 2)
+                                put("imageHash", imageHash)
+                                put("capturedAt", capturedAtIso)
+                                put("gps", gpsSummary)
+                                put("artist", artistName)
+                                put("software", softwareName)
+                                put("signature", signature)
+                                put("publicKey", publicKey)
+                            }.toString()
+
+                            val lat = metadata["LATITUDE"]?.toDoubleOrNull()
+                            val lon = metadata["LONGITUDE"]?.toDoubleOrNull()
+                            val alt = metadata["ALTITUDE"]?.toDoubleOrNull()
+
+                            ExifWriter.writeSignatureAndCloneExif(
+                                context = context,
+                                originalUri = imageUri,
+                                outputUri = outputUri,
+                                signatureJson = signatureJson,
+                                artistName = artistName,
+                                lat = lat,
+                                lon = lon,
+                                alt = alt
+                            )
+
+                            finalMetadataJson = "$metadata, SIGNATURE_V2_EMBEDDED: $signature"
+                        }
+                    } catch (e: Exception) {
+                        e.printStackTrace()
                     }
-                } catch (e: Exception) {
-                    e.printStackTrace()
                 }
 
                 // Release pending state after EVERYTHING is written
@@ -289,9 +340,9 @@ class WatermarkWorker @AssistedInject constructor(
 
                 Result.success()
             } else {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                try {
                     resolver.delete(outputUri, null, null)
-                }
+                } catch (_: Exception) {}
                 historyDao.insertHistory(
                     WatermarkHistoryEntity(
                         originalUri = imageUriString,

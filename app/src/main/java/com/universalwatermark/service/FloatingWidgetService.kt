@@ -28,14 +28,23 @@ import android.app.Service
 import android.os.IBinder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import com.universalwatermark.data.local.datastore.SettingsDataStore
 import com.universalwatermark.data.SettingsRepository
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 import android.util.DisplayMetrics
 import android.animation.ValueAnimator
 import android.view.animation.DecelerateInterpolator
 
+@AndroidEntryPoint
 class FloatingWidgetService : Service(), LifecycleOwner, SavedStateRegistryOwner, ViewModelStoreOwner {
+
+    @Inject
+    lateinit var settingsRepository: SettingsRepository
+
+    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private val lifecycleRegistry = LifecycleRegistry(this)
     override val lifecycle: Lifecycle get() = lifecycleRegistry
@@ -96,11 +105,10 @@ class FloatingWidgetService : Service(), LifecycleOwner, SavedStateRegistryOwner
             
             setContent {
                 FloatingWidgetView(
+                    settingsRepository = settingsRepository,
                     onClose = {
-                        CoroutineScope(Dispatchers.IO).launch {
-                            val settingsDataStore = SettingsDataStore(this@FloatingWidgetService.applicationContext)
-                            settingsDataStore.setServiceEnabled(false)
-                            val settingsRepository = SettingsRepository(this@FloatingWidgetService.applicationContext)
+                        serviceScope.launch {
+                            settingsRepository.updateServiceEnabled(false)
                             settingsRepository.updateFloatingWidgetEnabled(false)
                         }
                         ServiceController.stopService(this@FloatingWidgetService)
@@ -196,6 +204,7 @@ class FloatingWidgetService : Service(), LifecycleOwner, SavedStateRegistryOwner
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
         
         super.onDestroy()
+        serviceScope.cancel()
         store.clear()
         composeView?.let {
             windowManager.removeView(it)

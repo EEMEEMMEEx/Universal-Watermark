@@ -6,6 +6,19 @@
 
 ---
 
+## 🏆 Why Universal Watermark? (Better than Standard Timestamp Cameras)
+
+While there are many "Timestamp Camera" applications available, **Universal Watermark** is engineered to solve critical pain points for professionals:
+
+- **True Anti-Tampering (Hardware-Backed):** Unlike basic apps that just draw text on an image, this app generates an **ECDSA Digital Signature** using the Android Hardware Keystore and embeds it into the EXIF metadata. You can mathematically prove the photo has not been manipulated.
+- **No Compromise on Resolution (100MP+ Support):** Most market apps drastically downscale photos to avoid memory crashes. Our custom rendering engine processes massive raw sensor data efficiently in the background (WorkManager), keeping original flagship-level clarity.
+- **Zero EXIF Loss:** Standard watermark apps wipe original camera EXIF data (Make, Model, ISO, Shutter Speed). Universal Watermark meticulously clones all original metadata and securely injects standard GPS tags alongside the visual watermark.
+- **AssistiveTouch Floating Widget:** Field workers can instantly switch "Notes" or "Tags" via a floating button hovering directly over the viewfinder, eliminating the need to dig through settings between shots.
+- **Fully Customizable Aesthetic:** Modern "Dark Tech" UI, support for custom typography (including Thai fonts like *Noto Sans Thai Looped*), Drop Shadows, and free-form arrangement, unlike the rigid, outdated layouts of older timestamp apps.
+- **Privacy First:** 100% offline. No ads, no cloud tracking, no subscriptions.
+
+---
+
 ## 🌟 Key Features
 
 ### 1. 💧 Advanced Real-Time Watermarking
@@ -15,11 +28,11 @@
 - **Project & Inspector Details:** Add specific workflow info like "Project Name," "Inspector Name," "Tags," and custom "Notes."
 - **Typography & Styling:** Change text colors, fonts (Roboto, Oswald, etc.), sizes, background opacity, and text stroke (outlines) for maximum readability in any lighting condition.
 
-### 2. 🗂️ Smart File Organization
+### 2. 🗂️ Smart File Organization & Batch Mode
 
-- **Dynamic Folders:** Photos are automatically saved into intelligently named subfolders based on the active "Note" or "Project Name".
-- **Dynamic Filenames:** The file name itself automatically adapts to the context, appending the Note and a readable timestamp (e.g., `SiteA_20260621_143000.jpg`).
-- **MediaStore Integration:** Fully compliant with Android 10+ Scoped Storage, saving efficiently into the `Pictures/UniversalWatermark` directory.
+- **Dynamic Folders & Output Formats:** Photos are automatically saved into intelligently named subfolders (`Pictures/UniversalWatermark`) with configurable `ImageFormat` (JPEG, PNG, WEBP), compression quality, and 10+ `FileNameFormat` templates.
+- **Burst-Safe Auto Monitor & Folder Filter:** Thread-safe `MediaStore` observer handles burst shots without drops, respects `IS_PENDING` writes, and filters by monitored folders (default `DCIM/Camera`).
+- **Batch Watermarking:** Select up to 50 existing photos from the gallery and watermark them in the background with live progress tracking.
 - **Auto-Cleanup:** Optional setting to automatically delete the original un-watermarked photo from the device to save storage space.
 
 ### 3. 🎯 AssistiveTouch (Floating Widget)
@@ -33,18 +46,11 @@
 - **Sleek Aesthetics:** Entirely built on a custom Jetpack Compose `UniversalWatermarkTheme`.
 - **Deep Dark Mode:** Utilizes `#121212` backgrounds with striking **Vibrant Orange** and **Teal** accents for a highly professional and modern feel.
 
-### 5. 📷 Professional Camera Capabilities
+### 5. 🛡️ Tamper-Proof & Digital Signature Verification (v2)
 
-- **CameraX API:** Built on Android's robust CameraX library ensuring device compatibility.
-- **Controls:** Toggle Grid lines (3x3, Golden Ratio), Shutter Sounds, Flip Front Camera, and various resolutions/aspect ratios.
-- **Hardware Integration:** Use Volume Keys as a physical shutter button.
-
-### 6. 🛡️ Tamper-Proof & Digital Signature (Hardware-Backed)
-
-- **ECDSA Signature:** Automatically generates an Elliptic Curve Digital Signature using the Android Hardware Keystore for every photo.
-- **EXIF JSON Payload:** Embeds the SHA-256 Hash, Signature, and Public Key securely into the `UserComment` EXIF tag to mathematically prove the image has not been altered or Photoshopped.
-- **EXIF Cloning:** Meticulously clones over 15 native EXIF tags (Make, Model, Lens Specs, ISO, Shutter Speed) from the original sensor data to the watermarked file, ensuring zero loss of professional metadata.
-- **Forced GPS Injection:** Embeds standard `TAG_GPS_LATITUDE`, `TAG_GPS_LONGITUDE`, and `TAG_GPS_ALTITUDE` into the actual EXIF header (not just the visual watermark) for seamless integration with GIS systems and gallery maps.
+- **Non-APP1 Streaming Hash & ECDSA Signature:** Computes a streaming SHA-256 digest over the JPEG payload excluding `APP1` EXIF segments (`JpegPayloadHasher`), then signs canonical metadata + `imageHash` with an Android Hardware Keystore ECDSA key.
+- **In-App Photo Verification (`VerifyPhotoScreen`):** Pick any JPEG photo (or verify straight from Gallery History) to check cryptographic integrity (`VERIFIED`, `TAMPERED`, `INVALID_SIGNATURE`, `LEGACY_V1`, or `UNSIGNED`) across devices.
+- **EXIF Cloning & GPS Injection:** Meticulously clones original camera EXIF tags and writes standard GPS tags alongside `BuildConfig.VERSION_NAME` software info.
 
 ### 7. 📸 High-Resolution Support (100MP+)
 
@@ -61,7 +67,7 @@ The app is built using modern Android development practices and the latest libra
 - **UI Toolkit:** [Jetpack Compose](https://developer.android.com/jetpack/compose) (100% Declarative UI)
 - **Architecture:** MVVM (Model-View-ViewModel) + Clean Architecture principles.
 - **Dependency Injection:** [Hilt / Dagger](https://dagger.dev/hilt/)
-- **Camera Framework:** [CameraX](https://developer.android.com/training/camerax) (Lifecycle-aware camera integration)
+- **Media Monitoring:** `MediaStore` `ContentObserver` + `PhotoDetectionFilter`
 - **Asynchronous Processing:** Kotlin Coroutines & Flow
 - **Background Processing:** [WorkManager](https://developer.android.com/topic/libraries/architecture/workmanager) (for heavy watermark rendering off the main thread)
 - **Local Storage:** [DataStore](https://developer.android.com/topic/libraries/architecture/datastore) (Preferences)

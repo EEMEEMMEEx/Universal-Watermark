@@ -3,12 +3,13 @@ package com.universalwatermark.engine.crypto
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import java.security.KeyFactory
 import java.security.KeyPairGenerator
 import java.security.KeyStore
 import java.security.MessageDigest
-import java.security.PrivateKey
 import java.security.Signature
 import java.security.spec.ECGenParameterSpec
+import java.security.spec.X509EncodedKeySpec
 
 class CryptoManager {
 
@@ -16,6 +17,35 @@ class CryptoManager {
         private const val KEYSTORE_PROVIDER = "AndroidKeyStore"
         private const val ALIAS = "universal_watermark_ecdsa_key"
         private const val ALGORITHM = "SHA256withECDSA"
+
+        fun verifySignatureWithPublicKey(
+            data: String,
+            signatureBase64: String,
+            publicKeyBase64: String
+        ): Boolean {
+            return try {
+                val keyBytes = java.util.Base64.getDecoder().decode(publicKeyBase64)
+                val keySpec = X509EncodedKeySpec(keyBytes)
+                val publicKey = KeyFactory.getInstance("EC").generatePublic(keySpec)
+                val signature = Signature.getInstance(ALGORITHM)
+                signature.initVerify(publicKey)
+                signature.update(data.toByteArray(Charsets.UTF_8))
+                val signatureBytes = java.util.Base64.getDecoder().decode(signatureBase64)
+                signature.verify(signatureBytes)
+            } catch (_: Exception) {
+                false
+            }
+        }
+
+        fun getPublicKeyFingerprint(publicKeyBase64: String): String {
+            return try {
+                val keyBytes = java.util.Base64.getDecoder().decode(publicKeyBase64)
+                val digest = MessageDigest.getInstance("SHA-256").digest(keyBytes)
+                digest.take(8).joinToString(":") { "%02X".format(it) }
+            } catch (_: Exception) {
+                "UNKNOWN"
+            }
+        }
     }
 
     private val keyStore = KeyStore.getInstance(KEYSTORE_PROVIDER).apply {
@@ -100,6 +130,14 @@ class CryptoManager {
             val signatureBytes = Base64.decode(signatureBase64, Base64.NO_WRAP)
             signature.verify(signatureBytes)
         } catch (e: Exception) {
+            false
+        }
+    }
+
+    fun isCurrentDeviceKey(publicKeyBase64: String): Boolean {
+        return try {
+            getPublicKeyBase64() == publicKeyBase64
+        } catch (_: Exception) {
             false
         }
     }

@@ -13,13 +13,15 @@ object FileNameGenerator {
         date: Date,
         note: String,
         address: String,
-        index: Int = 0
+        index: Int = 0,
+        tags: String = ""
     ): String {
         val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(date)
         val timestampUnderscore = SimpleDateFormat("yyyy_MM_dd_HH_mm_ss", Locale.US).format(date)
         
         val safeNote = sanitize(note)
         val safeAddress = sanitize(address)
+        val safeTags = if (tags.isBlank()) "tag" else sanitize(tags)
         val uniqueId = UUID.randomUUID().toString().replace("-", "")
 
         return when (format) {
@@ -45,10 +47,10 @@ object FileNameGenerator {
                 "${safeNote}_${timestamp}"
             }
             FileNameFormat.TAG_BS_PROJECT_TIMESTAMP -> {
-                "tag_${safeNote}_${timestamp}"
+                "${safeTags}_${safeNote}_${timestamp}"
             }
             FileNameFormat.BS_PROJECT_TIMESTAMP_TAG -> {
-               "${safeNote}_${timestamp}_tag"
+               "${safeNote}_${timestamp}_${safeTags}"
             }
             FileNameFormat.TIMESTAMP_UNDERSCORE -> {
                 timestampUnderscore

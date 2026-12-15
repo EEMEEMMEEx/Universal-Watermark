@@ -5,6 +5,8 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.net.Uri
+import android.os.Build
+import com.universalwatermark.data.ImageFormat
 import com.universalwatermark.domain.model.WatermarkPosition
 import com.universalwatermark.domain.model.WatermarkStyle
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -24,7 +26,9 @@ class WatermarkRenderer @Inject constructor(
     suspend fun render(
         sourceUri: Uri,
         outputStream: OutputStream,
-        config: OverlayConfig
+        config: OverlayConfig,
+        imageFormat: ImageFormat = ImageFormat.JPEG,
+        compressionQuality: Int = 90
     ): Result<Unit> = withContext(Dispatchers.IO) {
         try {
             val contentResolver = context.contentResolver
@@ -123,9 +127,21 @@ class WatermarkRenderer @Inject constructor(
                         config = renderConfig
                     )
                     
+                    val compressFormat = when (imageFormat) {
+                        ImageFormat.JPEG -> Bitmap.CompressFormat.JPEG
+                        ImageFormat.PNG -> Bitmap.CompressFormat.PNG
+                        ImageFormat.WEBP -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                            Bitmap.CompressFormat.WEBP_LOSSY
+                        } else {
+                            @Suppress("DEPRECATION")
+                            Bitmap.CompressFormat.WEBP
+                        }
+                    }
+                    val safeQuality = compressionQuality.coerceIn(1, 100)
+
                     // 6. Save to output stream
                     outputStream.use { out ->
-                        finalBitmap.compress(Bitmap.CompressFormat.JPEG, 100, out)
+                        finalBitmap.compress(compressFormat, safeQuality, out)
                     }
                     success = true
 

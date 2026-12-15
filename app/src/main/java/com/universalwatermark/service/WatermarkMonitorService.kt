@@ -16,10 +16,24 @@ import androidx.work.Data
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
+import com.universalwatermark.data.SettingsRepository
 import com.universalwatermark.worker.WatermarkWorker
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
+import java.util.concurrent.TimeUnit
+import javax.inject.Inject
 
+@AndroidEntryPoint
 class WatermarkMonitorService : Service() {
 
+    @Inject
+    lateinit var settingsRepository: SettingsRepository
+
+    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var contentObserver: PhotoContentObserver? = null
 
     companion object {
@@ -31,29 +45,40 @@ class WatermarkMonitorService : Service() {
         super.onCreate()
         createNotificationChannel()
 
-        contentObserver = PhotoContentObserver(this) { uri ->
-            // Enqueue WorkManager job when new photo is detected
-            val inputData = Data.Builder()
-                .putString("IMAGE_URI", uri.toString())
-                .build()
+        contentObserver = PhotoContentObserver(
+            context = this,
+            scope = serviceScope,
+            filterConfigProvider = {
+                val settings = settingsRepository.cameraSettingsFlow.first()
+                FolderFilterConfig(
+                    monitorAllFolders = settings.monitorAllFolders,
+                    monitoredFolders = settings.monitoredFolders
+                )
+            },
+            onNewPhotoDetected = { uri ->
+                val inputData = Data.Builder()
+                    .putString("IMAGE_URI", uri.toString())
+                    .build()
 
-            val workRequest = OneTimeWorkRequestBuilder<WatermarkWorker>()
-                .setInputData(inputData)
-                .setInitialDelay(5, java.util.concurrent.TimeUnit.SECONDS)
-                .build()
+                val workRequest = OneTimeWorkRequestBuilder<WatermarkWorker>()
+                    .setInputData(inputData)
+                    .setInitialDelay(2, TimeUnit.SECONDS)
+                    .build()
 
-            WorkManager.getInstance(applicationContext).enqueueUniqueWork(
-                "watermark_${uri.lastPathSegment}",
-                ExistingWorkPolicy.KEEP,
-                workRequest
+                WorkManager.getInstance(applicationContext).enqueueUniqueWork(
+                    "watermark_${uri.lastPathSegment}",
+                    ExistingWorkPolicy.KEEP,
+                    workRequest
+                )
+            }
+        ).also { observer ->
+            observer.initializeBaseline()
+            contentResolver.registerContentObserver(
+                MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                true,
+                observer
             )
         }
-
-        contentResolver.registerContentObserver(
-            MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
-            true,
-            contentObserver!!
-        )
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -92,6 +117,7 @@ class WatermarkMonitorService : Service() {
         contentObserver?.let {
             contentResolver.unregisterContentObserver(it)
         }
+        serviceScope.cancel()
     }
 
     override fun onBind(intent: Intent?): IBinder? = null

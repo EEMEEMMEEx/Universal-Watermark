@@ -1,5 +1,50 @@
 # Changelog
 
+## [2026-12-15 11:25]
+
+- **Files Modified:** `.github/workflows/ci.yml`, `.github/workflows/release-apk.yml`, `app/build.gradle.kts`, `local.properties.example`
+- **Changes:**
+  - อัปเดตเวอร์ชันแอปเป็น **3.3.1** (`versionCode = 331`)
+  - เพิ่ม `signingConfigs.create("release")` ใน `app/build.gradle.kts` อ่านค่า keystore นอก VCS ผ่าน `local.properties` หรือ CI environment variables พร้อม fallback เป็น debug signing เมื่อไม่ได้ตั้งค่า และสร้าง `local.properties.example`
+  - เพิ่ม GitHub Actions workflows `ci.yml` (รัน unit tests, lint, debug build บน `main`) และ `release-apk.yml` (ตรวจ tag ตรง `versionName`, ถอดรหัส keystore จาก GitHub Secrets, build signed release APK + `.sha256` ขึ้น GitHub Release)
+- **Reason:** นำแพตเทิร์น CI/CD และการเซ็น Release APK อย่างปลอดภัยจาก `drive-test-lte-5g` มาใช้กับ Universal Watermark
+
+## [2026-12-15 11:05]
+
+- **Files Modified:**
+  - `app/build.gradle.kts`, `.gitignore`, `SettingsRepository.kt`, `CameraSettings.kt`, `BootReceiver.kt`, `FloatingWidgetService.kt`, `FloatingWidgetView.kt`, `MetadataCollector.kt`, `DashboardViewModel.kt`, `SettingsScreen.kt`, `SettingsComponents.kt`
+  - `PhotoDetectionFilter.kt`, `PhotoContentObserver.kt`, `WatermarkMonitorService.kt`, `WatermarkWorker.kt`, `WatermarkRenderer.kt`, `FileNameGenerator.kt`, `ExifWriter.kt`, `OverlayUtils.kt`
+  - `JpegPayloadHasher.kt`, `CryptoManager.kt`, `PhotoVerifier.kt`, `VerifyPhotoViewModel.kt`, `VerifyPhotoScreen.kt`
+  - `SystemSettingsScreen.kt`, `SettingsViewModel.kt`, `BatchWatermarkViewModel.kt`, `BatchWatermarkScreen.kt`, `DashboardScreen.kt`, `WatermarkHistoryScreen.kt`, `WatermarkNavGraph.kt`, `FileNameFormatDialog.kt`
+  - `app/src/test/...` (JUnit4 unit tests)
+- **Changes:**
+  - อัปเกรดเวอร์ชันแอปเป็น **3.3.0** (`versionCode = 330`)
+  - **Foundation & Tech Debt:** รวมระบบตั้งค่าเหลือ `SettingsRepository` เพียงจุดเดียวพร้อม migration จาก `SettingsDataStore` เดิม, แก้ `BootReceiver` ให้ใช้ `goAsync()` + Hilt DI, ถอด CameraX และ ZXing ที่ไม่ได้ใช้งาน, ลบไฟล์ซ้ำซ้อน (`util/WatermarkDrawer.kt`, `VideoWatermarkUtils.kt`, `SettingsBottomSheet.kt`, `TemplateEditor*`), และแสดงเวอร์ชันจาก `BuildConfig.VERSION_NAME`
+  - **Photo Detection & Rendering:** ปรับ `PhotoContentObserver` ให้รองรับ Burst Mode ด้วย query แบบ `Mutex` + `_ID > lastSeenId` + ติดตาม `IS_PENDING` พร้อมกรองโฟลเดอร์ต้นทางผ่าน `PhotoDetectionFilter`, เชื่อม `FileNameFormat`, `ImageFormat` (`JPEG`/`PNG`/`WEBP`) และ `CompressionQuality` เข้ากับ `WatermarkWorker`/`WatermarkRenderer`
+  - **Anti-Tampering v2 & Verify UI:** เปลี่ยนแฮชภาพ JPEG เป็นแบบ streaming non-APP1 (`JpegPayloadHasher`) เพื่อลด RAM และตรวจย้อนหลังได้จริงหลังเขียน EXIF, เพิ่ม `PhotoVerifier` และหน้า `VerifyPhotoScreen`
+  - **UX & Automated Tests:** เพิ่มหน้า `BatchWatermarkScreen`, ตัวเลือกกรองโฟลเดอร์/รูปแบบไฟล์ใน `SystemSettingsScreen`, แจ้งเตือนสิทธิ์ด้วย Snackbar บน `DashboardScreen`, และชุด Unit Tests ครอบคลุม Crypto/Filter/FileNameGenerator
+- **Reason:** ยกระดับความเสถียรของระบบจับภาพและการประมวลผล ปิดช่องโหว่การตรวจสอบลายเซ็นดิจิทัล ลดขนาดและหนี้เทคนิคของโค้ดเบส และเพิ่มเครื่องมือให้ผู้ใช้ใช้งานได้ครบวงจร
+
+## [2026-09-06 16:41]
+
+- **Files Modified:** `awesome-copilot/` (clone repository), `C:/Users/WATCHARA MANADEE/.codex/skills/refactor/SKILL.md` (ติดตั้งนอกโปรเจกต์)
+- **Changes:** Clone `github/awesome-copilot` ที่ commit `7b1ebe6333397841ca918dec904d24d4695fe953` และติดตั้ง skill `refactor` สำหรับ Codex ตรวจสอบ SHA256 ของไฟล์ที่ติดตั้งตรงกับต้นฉบับแล้ว
+- **Reason:** ผู้ใช้ต้องการให้ refactor skill พร้อมใช้งานใน AI Agent workflow
+
+## [2026-07-08 12:42]
+
+- **Files Modified:** `docs/wiki/Home.md`
+- **Changes:**
+  - นำข้อมูลหัวข้อ "จุดเด่นที่เหนือกว่าแอป Timestamp ทั่วไป (Why Universal Watermark?)" จากหน้า README มาอัปเดตลงใน Wiki (ภาษาไทย) ให้สอดคล้องกัน
+- **Reason:** ผู้ใช้ต้องการให้ข้อมูลเอกสารในโปรเจกต์ (docs) มีความสอดคล้องและอัปเดตตรงกันกับ README เสมอ
+
+## [2026-07-08 12:40]
+
+- **Files Modified:** `README.md`
+- **Changes:**
+  - เพิ่มหัวข้อ **"Why Universal Watermark?"** เพื่ออธิบายจุดเด่นและเหตุผลที่แอปพลิเคชันนี้ดีกว่าแอปกล้อง Timestamp ทั่วไปในท้องตลาด
+- **Reason:** ผู้ใช้ต้องการเน้นย้ำจุดแข็งของแอปพลิเคชัน เช่น ระบบลายเซ็นดิจิทัล (Anti-Tampering), การรักษาคุณภาพรูป 100MP+, และ Widget ช่วยเหลือ เพื่อใช้ในการนำเสนอ
+
 ## [2026-07-08 12:25]
 
 - **Files Modified:** `app/build.gradle.kts`

@@ -74,7 +74,7 @@ fun FileNameFormatDialog(
                             modifier = Modifier.weight(1f)
                         )
                     }
-                    Divider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
                 }
 
                 Spacer(modifier = Modifier.height(24.dp))

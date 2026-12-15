@@ -3,7 +3,6 @@ package com.universalwatermark.ui.screen.dashboard
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.universalwatermark.data.local.datastore.SettingsDataStore
 import com.universalwatermark.service.ServiceController
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -17,20 +16,19 @@ import com.universalwatermark.data.SettingsRepository
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
     private val app: Application,
-    private val settingsDataStore: SettingsDataStore
+    private val settingsRepository: SettingsRepository
 ) : AndroidViewModel(app) {
 
-    val isServiceEnabled: StateFlow<Boolean> = settingsDataStore.isServiceEnabled
+    val isServiceEnabled: StateFlow<Boolean> = settingsRepository.isServiceEnabledFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, false)
         
-    private val settingsRepository = SettingsRepository(app)
 
     val cameraSettings: StateFlow<CameraSettings> = settingsRepository.cameraSettingsFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, CameraSettings())
 
     fun toggleService(enabled: Boolean) {
         viewModelScope.launch {
-            settingsDataStore.setServiceEnabled(enabled)
+            settingsRepository.updateServiceEnabled(enabled)
             settingsRepository.updateFloatingWidgetEnabled(enabled)
             if (enabled) {
                 ServiceController.startService(app)

@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -5,6 +7,26 @@ plugins {
     id("com.google.dagger.hilt.android")
     id("com.google.devtools.ksp")
 }
+
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) {
+        file.inputStream().use { load(it) }
+    }
+}
+// Release signing material lives outside VCS (local.properties or CI env vars).
+val releaseStorePath: String = localProperties.getProperty("RELEASE_KEYSTORE_PATH")
+    ?: System.getenv("RELEASE_KEYSTORE_PATH")
+    ?: ""
+val releaseStorePassword: String = localProperties.getProperty("RELEASE_KEYSTORE_PASSWORD")
+    ?: System.getenv("RELEASE_KEYSTORE_PASSWORD")
+    ?: ""
+val releaseKeyAlias: String = localProperties.getProperty("RELEASE_KEY_ALIAS")
+    ?: System.getenv("RELEASE_KEY_ALIAS")
+    ?: ""
+val releaseKeyPassword: String = localProperties.getProperty("RELEASE_KEY_PASSWORD")
+    ?: System.getenv("RELEASE_KEY_PASSWORD")
+    ?: ""
 
 android {
     namespace = "com.universalwatermark"
@@ -14,8 +36,8 @@ android {
         applicationId = "com.universalwatermark"
         minSdk = 26
         targetSdk = 35
-        versionCode = 322
-        versionName = "3.2.2"
+        versionCode = 331
+        versionName = "3.3.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -23,9 +45,36 @@ android {
         }
     }
 
+    signingConfigs {
+        create("release") {
+            val keystoreFile = releaseStorePath.takeIf { it.isNotBlank() }?.let { file(it) }
+            val hasReleaseSigning = keystoreFile != null &&
+                keystoreFile.exists() &&
+                releaseStorePassword.isNotBlank() &&
+                releaseKeyAlias.isNotBlank() &&
+                releaseKeyPassword.isNotBlank()
+            if (hasReleaseSigning) {
+                storeFile = keystoreFile
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+                enableV1Signing = true
+                enableV2Signing = true
+            } else {
+                logger.lifecycle("Release keystore not configured; falling back to debug signing.")
+                val debugConfig = signingConfigs.getByName("debug")
+                storeFile = debugConfig.storeFile
+                storePassword = debugConfig.storePassword
+                keyAlias = debugConfig.keyAlias
+                keyPassword = debugConfig.keyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
+            signingConfig = signingConfigs.getByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -41,6 +90,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     packaging {
         resources {
@@ -64,26 +114,8 @@ dependencies {
     implementation("androidx.compose.ui:ui-text-google-fonts")
     
 
-    // CameraX
-    val cameraxVersion = "1.4.1"
-    implementation("androidx.camera:camera-core:$cameraxVersion")
-    implementation("androidx.camera:camera-camera2:$cameraxVersion")
-    implementation("androidx.camera:camera-lifecycle:$cameraxVersion")
-    implementation("androidx.camera:camera-view:$cameraxVersion")
-    implementation("androidx.camera:camera-extensions:$cameraxVersion")
-    implementation("androidx.camera:camera-video:$cameraxVersion")
-    implementation("androidx.camera:camera-effects:$cameraxVersion")
-
-    // Icons Extended (for things like Close, Person, etc.)
-    implementation("androidx.compose.material:material-icons-extended")
-    
-    // Lifecycle
-    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.2")
-    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.2")
-    implementation("androidx.lifecycle:lifecycle-service:2.8.2")
-
     // Navigation
-    implementation("androidx.navigation:navigation-compose:2.8.0-beta03")
+    implementation("androidx.navigation:navigation-compose:2.8.5")
 
     // Hilt
     implementation("com.google.dagger:hilt-android:2.51.1")
@@ -109,13 +141,20 @@ dependencies {
     // EXIF
     implementation("androidx.exifinterface:exifinterface:1.3.7")
 
+    // Icons Extended (for things like Close, Person, etc.)
+    implementation("androidx.compose.material:material-icons-extended")
+    
+    // Lifecycle
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.2")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.2")
+    implementation("androidx.lifecycle:lifecycle-service:2.8.2")
+
     // Coil
     implementation("io.coil-kt:coil-compose:2.6.0")
 
-    // ZXing (QR & Barcode)
-    implementation("com.google.zxing:core:3.5.3")
-
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1")
+    testImplementation("org.json:json:20240303")
     androidTestImplementation("androidx.test.ext:junit:1.1.5")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.5.1")
     androidTestImplementation(platform("androidx.compose:compose-bom:2024.06.00"))

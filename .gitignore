@@ -47,3 +47,7 @@ __pycache__/
 *.bak
 *.swp
 *~
+
+# Local workspace & agent tooling
+awesome-copilot/
+*.code-workspace

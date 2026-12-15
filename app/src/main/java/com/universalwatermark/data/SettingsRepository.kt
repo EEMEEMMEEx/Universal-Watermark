@@ -1,134 +1,56 @@
 package com.universalwatermark.data
 
 import android.content.Context
+import androidx.datastore.core.DataMigration
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.*
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import java.io.File
 import java.io.IOException
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
-enum class ImageFormat {
-    JPEG, PNG, WEBP
-}
+private val Context.legacySettingsDataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
-// Enum removed, utilizing definition in WatermarkSettings.kt
+private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "camera_settings",
+    produceMigrations = { appContext ->
+        listOf(
+            object : DataMigration<Preferences> {
+                private val legacyServiceKey = booleanPreferencesKey("is_service_enabled")
+                private val targetServiceKey = booleanPreferencesKey("is_service_enabled")
 
+                override suspend fun shouldMigrate(currentData: Preferences): Boolean {
+                    if (currentData.contains(targetServiceKey)) return false
+                    val legacyFile = File(appContext.filesDir, "datastore/settings.preferences_pb")
+                    return legacyFile.exists()
+                }
 
-data class CameraSettings(
-    val customTextOrder: List<WatermarkItemType> = listOf(
-        WatermarkItemType.DATE_TIME,
-        WatermarkItemType.GPS,
-        WatermarkItemType.COMPASS,
-        WatermarkItemType.ADDRESS,
-        WatermarkItemType.ALTITUDE_SPEED,
-        WatermarkItemType.PROJECT_NAME,
-        WatermarkItemType.INSPECTOR_NAME,
-        WatermarkItemType.NOTE,
-        WatermarkItemType.TAGS
-    ),
+                override suspend fun migrate(currentData: Preferences): Preferences {
+                    val legacyPrefs = try {
+                        appContext.legacySettingsDataStore.data.first()
+                    } catch (_: Exception) {
+                        emptyPreferences()
+                    }
+                    val legacyEnabled = legacyPrefs[legacyServiceKey] ?: return currentData
+                    return currentData.toMutablePreferences().apply {
+                        this[targetServiceKey] = legacyEnabled
+                    }
+                }
 
-    val flipFrontPhoto: Boolean = true,
-    val imageFormat: ImageFormat = ImageFormat.JPEG,
-    val compressionQuality: Int = 90,
-    val saveExif: Boolean = true,
-    val customSavePath: String? = null,
-    val targetWidth: Int = -1,
-    val targetHeight: Int = -1,
-    val videoQuality: String = "FHD 1080p",
-    val aspectRatio: String = "4:3",
-    val dateWatermarkEnabled: Boolean = true,
-    val timeWatermarkEnabled: Boolean = true,
-    val shutterSoundEnabled: Boolean = true,
-    val gridLinesEnabled: Boolean = false,
-    val gridType: Int = 0, // 0=3x3, 1=Golden Ratio (Phi Grid)
-    val virtualLevelerEnabled: Boolean = false, // New Setting
-    val volumeShutterEnabled: Boolean = true, // Volume Key Shutter
-    val customNote: String = "",
-    val dateFormat: String = "dd/MM/yyyy",
-    val isThaiLanguage: Boolean = false,
-    val textShadowEnabled: Boolean = false,
-    val textBackgroundEnabled: Boolean = false,
-    // Phase 14: Advanced Styling
-    val textColor: Int = android.graphics.Color.WHITE,
-    val textSize: Float = 36f,
-    val textStyle: Int = 0, // 0=Normal, 1=Bold, 2=Monospace
-    val batterySaverMode: Boolean = false,
-    // Phase 15: Pro Typography
-    val textAlpha: Int = 255, // 0-255
-    val fontFamily: String = "sans", // sans, serif, monospace, cursive
-    val overlayPosition: String = "BOTTOM_RIGHT", // Name of OverlayPosition enum
-    // Advanced Tag Management
-    val availableTags: Set<String> = emptySet(),
-    val compassPosition: String = "BOTTOM_LEFT", // New Compass Position
-    // Phase 16: Rich Data Overlays
-    val compassEnabled: Boolean = false,
-    val altitudeEnabled: Boolean = false,
-    val speedEnabled: Boolean = false,
-    // Phase 17: Professional Workflow
-    val projectName: String = "",
-    val inspectorName: String = "",
-    val tags: String = "", // Comma-separated
-    val isProjectEnabled: Boolean = true,
-    val isInspectorEnabled: Boolean = true,
-    val isNoteEnabled: Boolean = true,
-    val isTagsEnabled: Boolean = true,
-
-    val textStrokeEnabled: Boolean = false,
-    val textStrokeWidth: Float = 3f,
-    val textStrokeColor: Int = android.graphics.Color.BLACK,
-    val googleFontName: String = "Roboto", // e.g. "Roboto", "Oswald"
-    val templateId: Int = 0, // 0=Classic, 1=Modern, 2=Minimal
-    val isDarkTheme: Boolean = false, // Dark/Light Theme Toggle
-    // Advanced Camera Controls
-    val manualModeEnabled: Boolean = false,
-    val iso: Int = 100, // 100-3200
-    val exposureTime: Long = 10000000, // 1/100s default (in nanoseconds)
-    val whiteBalance: String = "AUTO", // AUTO, DAYLIGHT, CLOUDY, FLUORESCENT, INCANDESCENT
-    val focusMode: String = "AUTO", // AUTO, MANUAL, MACRO, INFINITY
-    // Image Enhancement Settings
-    val autoEnhanceEnabled: Boolean = true,
-    val portraitModeEnabled: Boolean = false,
-    val objectDetectionEnabled: Boolean = false,
-    val brightnessAdjustment: Float = 0f, // -100 to +100
-    val contrastAdjustment: Float = 0f, // -100 to +100
-    val saturationAdjustment: Float = 0f, // -100 to +100
-    // Performance Settings
-    val performanceMode: String = "BALANCED", // FAST, BALANCED, QUALITY
-    val enableCache: Boolean = true,
-    val maxCacheSize: Int = 10,
-    val enableBatchProcessing: Boolean = false,
-    val lowMemoryMode: Boolean = false, // compassTapeEnabled Removed
-    val customLogoPath: String? = null, // Path to locally saved PNG
-    // Data Visibility
-    val isAddressEnabled: Boolean = true,
-    val isCoordinatesEnabled: Boolean = true,
-    val customFields: List<CustomField> = emptyList(), // New Custom Fields
-    val saveOriginalPhoto: Boolean = false,
-    val deleteOriginalPhoto: Boolean = false,
-    val fileNameFormat: FileNameFormat = FileNameFormat.TIMESTAMP_PROJECT,
-    val cloudPath: String = "", // Base folder path for Google Drive
-    val uploadOnlyWifi: Boolean = false,
-    val uploadLowBattery: Boolean = false,
-    val gpsFormat: Int = 0,
-    val addressResolution: LocationFormat = LocationFormat.FULL_ADDRESS,
-    val isFloatingWidgetEnabled: Boolean = false
+                override suspend fun cleanUp() = Unit
+            }
+        )
+    }
 )
 
-data class CustomField(
-    val id: String = java.util.UUID.randomUUID().toString(),
-    val label: String,
-    val value: String
-)
-
-
-
-
-
-private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "camera_settings")
-
-class SettingsRepository(private val context: Context) {
+@Singleton
+class SettingsRepository @Inject constructor(@ApplicationContext private val context: Context) {
 
     private object PreferencesKeys {
         val FLIP_FRONT_PHOTO = booleanPreferencesKey("flip_front_photo")
@@ -215,6 +137,9 @@ class SettingsRepository(private val context: Context) {
         val IS_NOTE_ENABLED = booleanPreferencesKey("is_note_enabled")
         val IS_TAGS_ENABLED = booleanPreferencesKey("is_tags_enabled")
         val IS_FLOATING_WIDGET_ENABLED = booleanPreferencesKey("is_floating_widget_enabled")
+        val IS_SERVICE_ENABLED = booleanPreferencesKey("is_service_enabled")
+        val MONITOR_ALL_FOLDERS = booleanPreferencesKey("monitor_all_folders")
+        val MONITORED_FOLDERS = stringSetPreferencesKey("monitored_folders")
     }
 
 
@@ -361,9 +286,14 @@ class SettingsRepository(private val context: Context) {
                 addressResolution = try {
                     LocationFormat.valueOf(preferences[PreferencesKeys.ADDRESS_RESOLUTION] ?: "FULL_ADDRESS")
                 } catch (e: Exception) { LocationFormat.FULL_ADDRESS },
-                isFloatingWidgetEnabled = preferences[PreferencesKeys.IS_FLOATING_WIDGET_ENABLED] ?: false
+                isFloatingWidgetEnabled = preferences[PreferencesKeys.IS_FLOATING_WIDGET_ENABLED] ?: false,
+                isServiceEnabled = preferences[PreferencesKeys.IS_SERVICE_ENABLED] ?: false,
+                monitorAllFolders = preferences[PreferencesKeys.MONITOR_ALL_FOLDERS] ?: false,
+                monitoredFolders = preferences[PreferencesKeys.MONITORED_FOLDERS] ?: setOf("DCIM/Camera")
             )
         }
+
+    val isServiceEnabledFlow: Flow<Boolean> = cameraSettingsFlow.map { it.isServiceEnabled }
 
 
 
@@ -917,6 +847,18 @@ class SettingsRepository(private val context: Context) {
     
     suspend fun updateFloatingWidgetEnabled(enabled: Boolean) {
         context.dataStore.edit { it[PreferencesKeys.IS_FLOATING_WIDGET_ENABLED] = enabled }
+    }
+
+    suspend fun updateServiceEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[PreferencesKeys.IS_SERVICE_ENABLED] = enabled }
+    }
+
+    suspend fun updateMonitorAllFolders(enabled: Boolean) {
+        context.dataStore.edit { it[PreferencesKeys.MONITOR_ALL_FOLDERS] = enabled }
+    }
+
+    suspend fun updateMonitoredFolders(folders: Set<String>) {
+        context.dataStore.edit { it[PreferencesKeys.MONITORED_FOLDERS] = folders }
     }
     
 }

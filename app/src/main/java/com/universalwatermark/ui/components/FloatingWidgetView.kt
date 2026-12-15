@@ -39,15 +39,18 @@ import androidx.compose.foundation.clickable
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FloatingWidgetView(
+    settingsRepository: SettingsRepository? = null,
     onClose: () -> Unit,
     onFocusRequest: (Boolean) -> Unit,
     onDrag: (Float, Float) -> Unit,
     onDragEnd: () -> Unit
 ) {
     val context = LocalContext.current
-    val settingsRepository = remember { SettingsRepository(context) }
-    val cameraSettings by settingsRepository.cameraSettingsFlow.collectAsState(initial = null)
-    val savedNotes by settingsRepository.savedNotesFlow.collectAsState(initial = emptySet())
+    val resolvedRepository = remember(settingsRepository) {
+        settingsRepository ?: SettingsRepository(context.applicationContext)
+    }
+    val cameraSettings by resolvedRepository.cameraSettingsFlow.collectAsState(initial = null)
+    val savedNotes by resolvedRepository.savedNotesFlow.collectAsState(initial = emptySet())
     
     var isExpanded by remember { mutableStateOf(false) }
     var lastInteractionTime by remember { mutableStateOf(System.currentTimeMillis()) }
@@ -165,7 +168,7 @@ fun FloatingWidgetView(
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     if (noteText.isNotBlank()) {
                                         IconButton(onClick = { 
-                                            scope.launch { settingsRepository.addSavedNote(noteText) }
+                                            scope.launch { resolvedRepository.addSavedNote(noteText) }
                                         }) {
                                             Icon(Icons.Default.Save, contentDescription = "Save Note")
                                         }
@@ -230,8 +233,8 @@ fun FloatingWidgetView(
                             ProButton(
                                 onClick = {
                                     scope.launch {
-                                        settingsRepository.updateCustomNote(noteText)
-                                        settingsRepository.updateTags(tagsText)
+                                        resolvedRepository.updateCustomNote(noteText)
+                                        resolvedRepository.updateTags(tagsText)
                                         isExpanded = false
                                     }
                                 },

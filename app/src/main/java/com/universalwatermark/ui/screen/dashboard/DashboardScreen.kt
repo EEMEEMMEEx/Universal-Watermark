@@ -1,9 +1,14 @@
 package com.universalwatermark.ui.screen.dashboard
 
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.TouchApp
+import androidx.compose.material.icons.outlined.PhotoLibrary
+import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material3.*
 import com.universalwatermark.ui.components.ProButton
 import com.universalwatermark.ui.components.ProCard
@@ -17,17 +22,22 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import com.universalwatermark.ui.permission.PermissionHandler
 import com.universalwatermark.ui.components.LivePreviewCard
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardScreen(
     onNavigateToSettings: () -> Unit,
     onNavigateToHistory: () -> Unit,
+    onNavigateToBatch: () -> Unit = {},
+    onNavigateToVerify: () -> Unit = {},
     viewModel: DashboardViewModel = hiltViewModel()
 ) {
     val isServiceEnabled by viewModel.isServiceEnabled.collectAsState()
     val cameraSettings by viewModel.cameraSettings.collectAsState()
     val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
+    val coroutineScope = rememberCoroutineScope()
 
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
@@ -36,12 +46,25 @@ fun DashboardScreen(
         if (allGranted) {
             viewModel.toggleService(true)
         } else {
-            // TODO: Show a message that permissions are required
             viewModel.toggleService(false)
+            coroutineScope.launch {
+                val result = snackbarHostState.showSnackbar(
+                    message = "กรุณาอนุญาตสิทธิ์ทั้งหมดที่จำเป็นเพื่อเปิดใช้งานบริการ",
+                    actionLabel = "ตั้งค่า",
+                    duration = SnackbarDuration.Long
+                )
+                if (result == SnackbarResult.ActionPerformed) {
+                    val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                        data = Uri.fromParts("package", context.packageName, null)
+                    }
+                    context.startActivity(intent)
+                }
+            }
         }
     }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text("Universal Watermark") },
@@ -127,6 +150,34 @@ fun DashboardScreen(
             )
 
             Spacer(modifier = Modifier.height(16.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                OutlinedButton(
+                    onClick = onNavigateToBatch,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp)
+                ) {
+                    Icon(Icons.Outlined.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("Batch")
+                }
+                OutlinedButton(
+                    onClick = onNavigateToVerify,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp)
+                ) {
+                    Icon(Icons.Outlined.VerifiedUser, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("Verify")
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
 
             ProButton(
                 onClick = onNavigateToHistory,

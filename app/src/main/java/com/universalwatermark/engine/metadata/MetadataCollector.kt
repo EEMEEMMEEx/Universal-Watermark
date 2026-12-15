@@ -3,6 +3,7 @@ package com.universalwatermark.engine.metadata
 import android.content.Context
 import android.net.Uri
 
+import com.universalwatermark.data.SettingsRepository
 import com.universalwatermark.data.local.datastore.UserProfileDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
@@ -18,10 +19,10 @@ class MetadataCollector @Inject constructor(
     private val exifDataExtractor: ExifDataExtractor,
     private val deviceInfoCollector: DeviceInfoCollector,
     private val userProfileDataStore: UserProfileDataStore,
+    private val settingsRepository: SettingsRepository,
     @ApplicationContext private val context: Context
 ) {
     suspend fun collectMetadata(uri: Uri): Map<String, String> {
-        val settingsRepository = com.universalwatermark.data.SettingsRepository(context)
         val settings = settingsRepository.cameraSettingsFlow.first()
         val metadata = mutableMapOf<String, String>()
         

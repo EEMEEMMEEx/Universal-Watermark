@@ -1,8 +1,7 @@
 package com.universalwatermark.ui.screen.settings
 
-import android.app.Application
 import android.net.Uri
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.universalwatermark.data.CameraSettings
 import com.universalwatermark.data.CustomField
@@ -20,10 +19,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
-    application: Application
-) : AndroidViewModel(application) {
-
-    private val settingsRepository = SettingsRepository(application)
+    private val settingsRepository: SettingsRepository
+) : ViewModel() {
 
     val cameraSettingsFlow: StateFlow<CameraSettings> = settingsRepository.cameraSettingsFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), CameraSettings())
@@ -120,4 +117,6 @@ class SettingsViewModel @Inject constructor(
     fun updateCoordinatesEnabled(enabled: Boolean) { viewModelScope.launch { settingsRepository.updateCoordinatesEnabled(enabled) } }
     fun updateGpsFormat(format: Int) { viewModelScope.launch { settingsRepository.updateGpsFormat(format) } }
     fun updateAddressResolution(resolution: LocationFormat) { viewModelScope.launch { settingsRepository.updateAddressResolution(resolution) } }
+    fun updateMonitorAllFolders(enabled: Boolean) { viewModelScope.launch { settingsRepository.updateMonitorAllFolders(enabled) } }
+    fun updateMonitoredFolders(folders: Set<String>) { viewModelScope.launch { settingsRepository.updateMonitoredFolders(folders) } }
 }

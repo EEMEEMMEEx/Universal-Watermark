@@ -1,0 +1,11 @@
+## Copy to local.properties (git-ignored) and fill in real values.
+## Never commit local.properties or any keystore/password files.
+
+sdk.dir=C\:\\Users\\<you>\\AppData\\Local\\Android\\Sdk
+
+## Release signing (optional; without these the release build falls back to debug signing)
+## Path to your keystore file, e.g. D:\\EEMEEMMEEx
+RELEASE_KEYSTORE_PATH=
+RELEASE_KEYSTORE_PASSWORD=
+RELEASE_KEY_ALIAS=
+RELEASE_KEY_PASSWORD=
