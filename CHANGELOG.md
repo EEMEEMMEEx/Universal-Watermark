@@ -1,5 +1,71 @@
 # Changelog
 
+## [2026-12-16 21:40]
+
+- **Files Modified:** `values/strings.xml`, `values-th/strings.xml`, `WatermarkNavGraph.kt`, `BatchWatermarkScreen.kt`, `VerifyPhotoScreen.kt`, `WatermarkHistoryScreen.kt`, `SettingsScreen.kt`, `StyleSettingsScreen.kt`, `app/build.gradle.kts`, `.github/workflows/release-apk.yml`
+- **Changes:**
+  - อัปเกรดเวอร์ชันแอปเป็น **3.6.0** (`versionCode = 360`)
+  - รวมภาษา EN/TH เข้า `strings.xml` สำหรับหน้า `Batch`, `Verify`, `History`, `Settings`, และ `StyleSettings`
+  - ปรับปรุงหน้า `History` เพิ่ม Empty State พร้อมปุ่มลัดไปยัง `Batch`, เพิ่มขนาดปุ่มตรวจสอบลายเซ็นเป็น `36.dp`, และเพิ่มไอคอน `Settings` บน `TopAppBar` ของทุกแท็บหลัก
+  - ปรับโฉม `SettingsScreen` จัดกลุ่มรายการใน `ProCard` ด้วย Material typography และเพิ่ม `LivePreviewCard` แบบปักหมุดด้านบนใน `StyleSettingsScreen` ให้เห็นลายน้ำเปลี่ยนทันทีขณะปรับแต่ง
+  - เปลี่ยนตัวอย่าง tag ใน `release-apk.yml` เป็น `vX.Y.Z` เพื่อไม่ให้ค่าตัวอย่างค้างกับเวอร์ชันเก่า
+- **Reason:** ยกระดับประสบการณ์การใช้งานข้ามหน้า ความสม่ำเสมอของภาษา และการปรับแต่งสไตล์แบบเห็นผลทันที
+
+## [2026-12-16 21:28]
+
+- **Files Modified:** `WatermarkNavGraph.kt`, `DashboardScreen.kt`, `BatchWatermarkScreen.kt`, `VerifyPhotoScreen.kt`, `WatermarkHistoryScreen.kt`, `values/strings.xml`, `values-th/strings.xml`, `app/build.gradle.kts`
+- **Changes:**
+  - อัปเกรดเวอร์ชันแอปเป็น **3.5.0** (`versionCode = 350`)
+  - เพิ่ม Material 3 `NavigationBar` 4 แท็บหลัก (`Home` / `Batch` / `Verify` / `History`) ใน `WatermarkNavGraph.kt` พร้อมบันทึกสถานะแท็บ (`saveState`/`restoreState`) และซ่อนแถบล่างอัตโนมัติในหน้า `Settings` หรือเมื่อเปิดตรวจภาพจาก `History`
+  - ถอดปุ่มนำทาง 3 ปุ่มด้านล่างออกจาก `DashboardScreen` เพื่อให้หน้าแรกโฟกัสเฉพาะสวิตช์บริการและ `LivePreviewCard` และซ่อนปุ่มย้อนกลับบน `TopAppBar` ของหน้าแท็บหลัก
+- **Reason:** ปรับโครงสร้างการนำทางให้สลับข้าม 4 หน้าหลักได้ในแตะเดียวตามมาตรฐาน mobile navigation
+
+## [2026-12-16 21:15]
+
+- **Files Modified:** `VerifyPhotoScreen.kt`, `NoteManagementDialog.kt`, `ReorderTextDialog.kt`, `SettingsComponents.kt`, `app/build.gradle.kts`
+- **Changes:**
+  - อัปเดตเวอร์ชันแอปเป็น **3.4.2** (`versionCode = 342`)
+  - เปลี่ยนสีฮาร์ดโค้ดใน `VerifyPhotoScreen` (`LEGACY_V1`), `NoteManagementDialog` (`DarkGray`/`WhiteColor`/`OrangeAccent`/`Color.Red`), และ `ReorderTextDialog` (`#EEEEEE`/`White`/`Black`/`Gray`) ให้ใช้ `MaterialTheme.colorScheme` แบบ semantic ทั้งหมดเพื่อให้รองรับทั้ง Light และ Dark Mode
+  - ยกเลิก `.copy(alpha = 0.5f)` บน placeholder ใน `SettingsComponents.kt` เพื่อรักษาค่า contrast ≥4.5:1 ใน Light Mode
+- **Reason:** ตรวจและแก้ไขปัญหาสีฮาร์ดโค้ดทั่วทั้งแอปหลังเปิดใช้งาน Light Mode
+
+## [2026-12-16 10:00]
+
+- **Files Modified:** `DashboardScreen.kt`, `ProComponents.kt`, `app/build.gradle.kts`
+- **Changes:**
+  - อัปเดตเวอร์ชันแอปเป็น **3.4.1** (`versionCode = 341`)
+  - เปลี่ยนการแจ้งเตือนเมื่อไม่ได้อนุญาตสิทธิ์บน `DashboardScreen` จาก `Snackbar` ที่หายเอง เป็นแบนเนอร์ค้างในการ์ดสถานะ (`errorContainer`) พร้อมปุ่มเปิดหน้าตั้งค่าแอป และซ่อนอัตโนมัติเมื่อกลับเข้าแอปพร้อมสิทธิ์ครบ (`ON_RESUME`)
+  - เพิ่มการตรวจสอบ `Settings.Global.ANIMATOR_DURATION_SCALE` ใน `ProComponents.kt` เพื่อปิดแอนิเมชันย่อขนาดเมื่อผู้ใช้ปิดแอนิเมชันในระบบ
+- **Reason:** ปิดงานประเด็น Medium ที่เหลือทั้งหมดของ `DashboardScreen` ด้าน Cognitive accessibility และ Reduced Motion ตาม Apple HIG
+
+## [2026-12-16 09:40]
+
+- **Files Modified:** `Color.kt`, `Theme.kt`, `DashboardScreen.kt`, `LivePreviewCard.kt`, `app/build.gradle.kts`
+- **Changes:**
+  - อัปเกรดเวอร์ชันแอปเป็น **3.4.0** (`versionCode = 340`)
+  - เพิ่ม Light theme (`UniversalWatermarkLightColorScheme`) พร้อมรองรับ `isSystemInDarkTheme()` และปรับสีไอคอน Status/Navigation Bar อัตโนมัติ โดยทุกคู่สีผ่าน WCAG AA (≥4.5:1) ทั้งโหมดสว่างและมืด เหมาะสำหรับใช้งานภาคสนามกลางแจ้ง
+  - ปรับ `LivePreviewCard` จากพื้นสีเทาเรียบเป็นกรอบ camera viewfinder พร้อมพื้นหลังไล่เฉด เส้นกริด 3×3 (rule-of-thirds) และมุมกรอบกล้องทั้ง 4 ด้าน
+- **Reason:** เพิ่มความสามารถในการใช้งานกลางแจ้ง (Light Mode) และยกระดับเอกลักษณ์งานออกแบบของหน้าหลักตาม Apple HIG รอบ 3
+
+## [2026-12-16 09:36]
+
+- **Files Modified:** `values/strings.xml`, `values-th/strings.xml`, `DashboardScreen.kt`, `LivePreviewCard.kt`, `app/build.gradle.kts`
+- **Changes:**
+  - อัปเดตเวอร์ชันแอปเป็น **3.3.3** (`versionCode = 333`)
+  - จัดลำดับความสำคัญของปุ่มบน `DashboardScreen`: ยก `Batch watermark` เป็นปุ่มหลักเต็มความกว้าง (`ProButton`) และจัด `Verify` กับ `History` เป็นปุ่มรอง (`OutlinedButton`) คู่กันด้านล่าง
+  - ย้ายข้อความทั้งหมดบน `DashboardScreen` และคำอธิบายกริด 3×3 ใน `LivePreviewCard` เข้า `res/values/strings.xml` (EN) และ `res/values-th/strings.xml` (TH) เพื่อไม่ให้ปนภาษาบนหน้าเดียว
+- **Reason:** ปรับปรุงลำดับความสำคัญของ Action และความสม่ำเสมอของภาษาตาม Apple HIG รอบ 2
+
+## [2026-12-16 09:33]
+
+- **Files Modified:** `Color.kt`, `DashboardScreen.kt`, `LivePreviewCard.kt`, `app/build.gradle.kts`
+- **Changes:**
+  - อัปเดตเวอร์ชันแอปเป็น **3.3.2** (`versionCode = 332`)
+  - แก้ค่า contrast บน `DashboardScreen` ให้ผ่าน WCAG AA (≥4.5:1): ปรับ `OnPrimaryOrange` เป็นสีดำ (7.44:1), ใช้ `StoppedStatusText` (`#E2E8F0`, 8.40:1) และ `onSurface` บนการ์ดสถานะ `Stopped`, และยกเลิกการลด alpha 0.6 บนข้อความ hint (6.96:1)
+  - เพิ่ม `verticalScroll` และ `FlowRow` บน `DashboardScreen` เพื่อป้องกันการตัดปุ่มในแนวนอนและเมื่อขยายฟอนต์ระบบ
+  - เพิ่ม `semantics` (`contentDescription`, `Role.Button`, `selected`) และไฮไลต์ตำแหน่งที่เลือกในกริด 3×3 ของ `LivePreviewCard` พร้อมนำ padding 16.dp ซ้ำซ้อนออกให้ชิดแนวเดียวกับการ์ดอื่น
+- **Reason:** แก้ไขประเด็น Critical ด้าน Accessibility และ Layout alignment จากการตรวจประเมินตาม Apple HIG
+
 ## [2026-12-15 11:25]
 
 - **Files Modified:** `.github/workflows/ci.yml`, `.github/workflows/release-apk.yml`, `app/build.gradle.kts`, `local.properties.example`

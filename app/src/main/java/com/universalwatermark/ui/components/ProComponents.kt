@@ -1,5 +1,6 @@
 package com.universalwatermark.ui.components
 
+import android.provider.Settings
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
@@ -21,10 +22,27 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
+@Composable
+private fun rememberIsReducedMotionEnabled(): Boolean {
+    val context = LocalContext.current
+    return remember(context) {
+        try {
+            Settings.Global.getFloat(
+                context.contentResolver,
+                Settings.Global.ANIMATOR_DURATION_SCALE,
+                1f
+            ) == 0f
+        } catch (_: Exception) {
+            false
+        }
+    }
+}
+
 /**
- * Modifier for Tactile Feedback (Ripple + Scale Down)
+ * Modifier for Tactile Feedback (Ripple + optional Scale Down when animations are enabled)
  */
 fun Modifier.tactileClick(
     interactionSource: MutableInteractionSource? = null,
@@ -32,10 +50,11 @@ fun Modifier.tactileClick(
 ): Modifier = composed {
     val actualInteractionSource = interactionSource ?: remember { MutableInteractionSource() }
     val isPressed by actualInteractionSource.collectIsPressedAsState()
-    
+    val reducedMotion = rememberIsReducedMotionEnabled()
+
     val scale by animateFloatAsState(
-        targetValue = if (isPressed) 0.97f else 1f,
-        animationSpec = tween(durationMillis = 150),
+        targetValue = if (isPressed && !reducedMotion) 0.97f else 1f,
+        animationSpec = tween(durationMillis = if (reducedMotion) 0 else 150),
         label = "TactileScale"
     )
 
@@ -52,7 +71,7 @@ fun Modifier.tactileClick(
 }
 
 /**
- * ProButton with 48dp minimum height and tactile feedback
+ * ProButton with 48dp minimum height and reduced-motion-aware tactile feedback
  */
 @Composable
 fun ProButton(
@@ -68,10 +87,11 @@ fun ProButton(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
-    
+    val reducedMotion = rememberIsReducedMotionEnabled()
+
     val scale by animateFloatAsState(
-        targetValue = if (isPressed && enabled) 0.97f else 1f,
-        animationSpec = tween(durationMillis = 150),
+        targetValue = if (isPressed && enabled && !reducedMotion) 0.97f else 1f,
+        animationSpec = tween(durationMillis = if (reducedMotion) 0 else 150),
         label = "ProButtonScale"
     )
 
@@ -93,7 +113,7 @@ fun ProButton(
 }
 
 /**
- * ProCard with Slate 800 background and tactile feedback if clickable
+ * ProCard with reduced-motion-aware tactile feedback if clickable
  */
 @Composable
 fun ProCard(
@@ -106,12 +126,13 @@ fun ProCard(
     content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    
+
     val modifierWithClick = if (onClick != null) {
         val isPressed by interactionSource.collectIsPressedAsState()
+        val reducedMotion = rememberIsReducedMotionEnabled()
         val scale by animateFloatAsState(
-            targetValue = if (isPressed) 0.97f else 1f,
-            animationSpec = tween(durationMillis = 150),
+            targetValue = if (isPressed && !reducedMotion) 0.97f else 1f,
+            animationSpec = tween(durationMillis = if (reducedMotion) 0 else 150),
             label = "ProCardScale"
         )
         modifier

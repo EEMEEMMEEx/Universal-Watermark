@@ -11,6 +11,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.GppBad
 import androidx.compose.material.icons.outlined.ImageSearch
@@ -21,12 +22,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
+import com.universalwatermark.R
 import com.universalwatermark.engine.crypto.VerificationResult
 import com.universalwatermark.engine.crypto.VerificationStatus
 import com.universalwatermark.ui.components.ProButton
@@ -36,7 +38,8 @@ import com.universalwatermark.ui.components.ProCard
 @Composable
 fun VerifyPhotoScreen(
     initialUri: String? = null,
-    onNavigateBack: () -> Unit,
+    onNavigateBack: (() -> Unit)? = null,
+    onNavigateToSettings: (() -> Unit)? = null,
     viewModel: VerifyPhotoViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -58,10 +61,25 @@ fun VerifyPhotoScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("ตรวจสอบลายเซ็นภาพ (Verify)") },
+                title = { Text(stringResource(R.string.verify_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    if (onNavigateBack != null) {
+                        IconButton(onClick = onNavigateBack) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.common_back)
+                            )
+                        }
+                    }
+                },
+                actions = {
+                    if (onNavigateToSettings != null) {
+                        IconButton(onClick = onNavigateToSettings) {
+                            Icon(
+                                Icons.Default.Settings,
+                                contentDescription = stringResource(R.string.dashboard_settings_cd)
+                            )
+                        }
                     }
                 }
             )
@@ -85,14 +103,14 @@ fun VerifyPhotoScreen(
             ) {
                 Icon(Icons.Outlined.ImageSearch, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("เลือกรูปภาพเพื่อตรวจสอบ")
+                Text(stringResource(R.string.verify_pick_photo))
             }
 
             uiState.selectedUri?.let { uri ->
                 ProCard(modifier = Modifier.fillMaxWidth()) {
                     AsyncImage(
                         model = uri,
-                        contentDescription = "Selected Photo",
+                        contentDescription = stringResource(R.string.verify_photo_cd),
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -127,37 +145,37 @@ private fun VerificationResultCard(result: VerificationResult) {
             MaterialTheme.colorScheme.secondaryContainer,
             MaterialTheme.colorScheme.onSecondaryContainer,
             Icons.Outlined.Verified,
-            "ยืนยันความถูกต้องสำเร็จ (VERIFIED)"
+            stringResource(R.string.verify_status_verified)
         )
         VerificationStatus.LEGACY_V1 -> Quad(
-            Color(0xFF3E2723),
-            Color(0xFFFFD54F),
+            MaterialTheme.colorScheme.primaryContainer,
+            MaterialTheme.colorScheme.onPrimaryContainer,
             Icons.Outlined.WarningAmber,
-            "ลายเซ็นเวอร์ชันเก่า (LEGACY v1)"
+            stringResource(R.string.verify_status_legacy)
         )
         VerificationStatus.TAMPERED -> Quad(
             MaterialTheme.colorScheme.errorContainer,
             MaterialTheme.colorScheme.onErrorContainer,
             Icons.Outlined.GppBad,
-            "ตรวจพบการแก้ไขภาพ (TAMPERED)"
+            stringResource(R.string.verify_status_tampered)
         )
         VerificationStatus.INVALID_SIGNATURE -> Quad(
             MaterialTheme.colorScheme.errorContainer,
             MaterialTheme.colorScheme.onErrorContainer,
             Icons.Outlined.GppBad,
-            "ลายเซ็นไม่ถูกต้อง (INVALID)"
+            stringResource(R.string.verify_status_invalid)
         )
         VerificationStatus.UNSIGNED -> Quad(
             MaterialTheme.colorScheme.surfaceVariant,
             MaterialTheme.colorScheme.onSurfaceVariant,
             Icons.AutoMirrored.Outlined.HelpOutline,
-            "ไม่พบลายเซ็นดิจิทัล (UNSIGNED)"
+            stringResource(R.string.verify_status_unsigned)
         )
         VerificationStatus.ERROR -> Quad(
             MaterialTheme.colorScheme.errorContainer,
             MaterialTheme.colorScheme.onErrorContainer,
             Icons.Outlined.ErrorOutline,
-            "ไม่สามารถตรวจสอบได้ (ERROR)"
+            stringResource(R.string.verify_status_error)
         )
     }
 
@@ -201,16 +219,22 @@ private fun VerificationResultCard(result: VerificationResult) {
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Text(
-                    text = "รายละเอียดลายเซ็น (Signed Metadata)",
+                    text = stringResource(R.string.verify_metadata_title),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.primary
                 )
-                result.artist?.let { MetadataRow("ผู้ถ่าย / Artist", it) }
-                result.capturedAt?.let { MetadataRow("เวลาที่ลงนาม", it) }
-                result.gps?.let { MetadataRow("พิกัด GPS", it) }
-                result.software?.let { MetadataRow("ซอฟต์แวร์", it) }
-                result.keyFingerprint?.let { MetadataRow("Key Fingerprint", it) }
-                MetadataRow("แหล่งคีย์", if (result.signedByThisDevice) "อุปกรณ์นี้" else "อุปกรณ์อื่น / ไม่ทราบ")
+                result.artist?.let { MetadataRow(stringResource(R.string.verify_meta_artist), it) }
+                result.capturedAt?.let { MetadataRow(stringResource(R.string.verify_meta_captured_at), it) }
+                result.gps?.let { MetadataRow(stringResource(R.string.verify_meta_gps), it) }
+                result.software?.let { MetadataRow(stringResource(R.string.verify_meta_software), it) }
+                result.keyFingerprint?.let { MetadataRow(stringResource(R.string.verify_meta_fingerprint), it) }
+                MetadataRow(
+                    stringResource(R.string.verify_meta_key_source),
+                    stringResource(
+                        if (result.signedByThisDevice) R.string.verify_key_this_device
+                        else R.string.verify_key_other_device
+                    )
+                )
             }
         }
     }

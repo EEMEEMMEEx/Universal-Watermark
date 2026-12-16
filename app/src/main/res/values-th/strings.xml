@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Universal Watermark</string>
+    <string name="unknown_location">ไม่ทราบตำแหน่ง</string>
+
+    <!-- Common -->
+    <string name="common_back">ย้อนกลับ</string>
+    <string name="common_delete">ลบ</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_home">หน้าหลัก</string>
+    <string name="nav_batch">หลายรูป</string>
+    <string name="nav_verify">ตรวจสอบ</string>
+    <string name="nav_history">ประวัติ</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_settings_cd">ตั้งค่า</string>
+    <string name="dashboard_service_title">บริการใส่ลายน้ำอัตโนมัติ</string>
+    <string name="dashboard_service_running">กำลังทำงาน</string>
+    <string name="dashboard_service_stopped">หยุดทำงาน</string>
+    <string name="dashboard_preview_title">ภาพตัวอย่างลายน้ำ</string>
+    <string name="dashboard_preview_hint">แตะเพื่อเปลี่ยนตำแหน่ง</string>
+    <string name="dashboard_action_batch">ใส่ลายน้ำหลายรูป</string>
+    <string name="dashboard_action_verify">ตรวจสอบภาพ</string>
+    <string name="dashboard_action_history">ประวัติ</string>
+    <string name="dashboard_permission_required">กรุณาอนุญาตสิทธิ์ทั้งหมดที่จำเป็นเพื่อเปิดใช้งานบริการ</string>
+    <string name="dashboard_permission_settings">ตั้งค่า</string>
+
+    <!-- Live preview 3x3 grid -->
+    <string name="preview_position_format">วางลายน้ำตำแหน่ง: %1$s</string>
+    <string name="pos_top_left">บนซ้าย</string>
+    <string name="pos_top_center">บนกลาง</string>
+    <string name="pos_top_right">บนขวา</string>
+    <string name="pos_center_left">กลางซ้าย</string>
+    <string name="pos_center">ตรงกลาง</string>
+    <string name="pos_center_right">กลางขวา</string>
+    <string name="pos_bottom_left">ล่างซ้าย</string>
+    <string name="pos_bottom_center">ล่างกลาง</string>
+    <string name="pos_bottom_right">ล่างขวา</string>
+
+    <!-- Batch screen -->
+    <string name="batch_title">ใส่ลายน้ำหลายรูป</string>
+    <string name="batch_pick_photos">เลือกรูปภาพจากแกลเลอรี</string>
+    <string name="batch_pick_again">เลือกใหม่ (%1$d รูป)</string>
+    <string name="batch_force_title">ประทับซ้ำแม้เคยทำแล้ว</string>
+    <string name="batch_force_subtitle">บังคับประมวลผลรูปที่เคยอยู่ในประวัติอีกครั้ง</string>
+    <string name="batch_finished_summary">เสร็จสิ้น: สำเร็จ %1$d / ล้มเหลว %2$d</string>
+    <string name="batch_processing_summary">กำลังประมวลผล %1$d / %2$d รูป…</string>
+    <string name="batch_open_history">เปิดดูในประวัติ</string>
+    <string name="batch_start_button">เริ่มใส่ลายน้ำ %1$d รูป</string>
+    <string name="batch_empty_hint">เลือกรูปภาพที่ต้องการใส่ลายน้ำพร้อมกันได้สูงสุด 50 รูป</string>
+    <string name="batch_photo_cd">รูปที่เลือกใส่ลายน้ำ</string>
+
+    <!-- Verify screen -->
+    <string name="verify_title">ตรวจสอบลายเซ็นภาพ</string>
+    <string name="verify_pick_photo">เลือกรูปภาพเพื่อตรวจสอบ</string>
+    <string name="verify_photo_cd">รูปภาพที่เลือก</string>
+    <string name="verify_status_verified">ยืนยันความถูกต้องสำเร็จ</string>
+    <string name="verify_status_legacy">ลายเซ็นเวอร์ชันเก่า (v1)</string>
+    <string name="verify_status_tampered">ตรวจพบการแก้ไขภาพ</string>
+    <string name="verify_status_invalid">ลายเซ็นไม่ถูกต้อง</string>
+    <string name="verify_status_unsigned">ไม่พบลายเซ็นดิจิทัล</string>
+    <string name="verify_status_error">ไม่สามารถตรวจสอบได้</string>
+    <string name="verify_metadata_title">รายละเอียดลายเซ็น</string>
+    <string name="verify_meta_artist">ผู้ถ่าย</string>
+    <string name="verify_meta_captured_at">เวลาที่ลงนาม</string>
+    <string name="verify_meta_gps">พิกัด GPS</string>
+    <string name="verify_meta_software">ซอฟต์แวร์</string>
+    <string name="verify_meta_fingerprint">ลายนิ้วมือคีย์</string>
+    <string name="verify_meta_key_source">แหล่งคีย์</string>
+    <string name="verify_key_this_device">อุปกรณ์นี้</string>
+    <string name="verify_key_other_device">อุปกรณ์อื่น / ไม่ทราบ</string>
+
+    <!-- History screen -->
+    <string name="history_title">ประวัติ</string>
+    <string name="history_empty_title">ยังไม่มีภาพที่ใส่ลายน้ำ</string>
+    <string name="history_empty_subtitle">เปิดบริการใส่ลายน้ำอัตโนมัติ หรือใส่ลายน้ำหลายรูปจากแกลเลอรี</string>
+    <string name="history_empty_cta">ไปหน้าใส่ลายน้ำหลายรูป</string>
+    <string name="history_photo_cd">ภาพที่ใส่ลายน้ำแล้ว</string>
+    <string name="history_verify_cd">ตรวจสอบลายเซ็น</string>
+
+    <!-- Settings hub -->
+    <string name="settings_title">ตั้งค่า</string>
+    <string name="settings_cat_workflow_title">ข้อมูลงาน</string>
+    <string name="settings_cat_workflow_subtitle">โปรเจกต์, ผู้ตรวจ, บันทึก, แท็ก</string>
+    <string name="settings_cat_style_title">ดีไซน์และธีม</string>
+    <string name="settings_cat_style_subtitle">เทมเพลต, ฟอนต์, สี, ขนาด, โลโก้</string>
+    <string name="settings_cat_content_title">ข้อมูลที่แสดง</string>
+    <string name="settings_cat_content_subtitle">วันที่/เวลา, ที่อยู่, GPS, เข็มทิศ, ความสูง</string>
+    <string name="settings_cat_system_title">ระบบและไฟล์เอาต์พุต</string>
+    <string name="settings_cat_system_subtitle">รูปแบบไฟล์, คุณภาพ, การตั้งชื่อ, โฟลเดอร์</string>
+    <string name="settings_cat_privacy_title">นโยบายความเป็นส่วนตัว</string>
+    <string name="settings_cat_privacy_subtitle">ดูนโยบายความเป็นส่วนตัวออนไลน์</string>
+
+    <!-- Style settings -->
+    <string name="style_template_section">เทมเพลตลายน้ำ</string>
+    <string name="style_template_classic">ดั้งเดิม (Classic)</string>
+    <string name="style_template_modern">ทันสมัย (Modern Pro)</string>
+    <string name="style_template_minimal">มินิมอล (Minimal)</string>
+    <string name="style_template_change">เปลี่ยนเทมเพลต</string>
+    <string name="style_template_dialog_title">เลือกรูปแบบลายน้ำ</string>
+    <string name="style_logo_section">โลโก้ส่วนตัว</string>
+    <string name="style_logo_set">ตั้งค่าแล้ว</string>
+    <string name="style_logo_none">ยังไม่มีโลโก้</string>
+    <string name="style_logo_pick">เลือกโลโก้</string>
+    <string name="style_text_section">การปรับแต่งข้อความ</string>
+    <string name="style_font_label">ฟอนต์</string>
+    <string name="style_bold_label">ตัวหนา</string>
+    <string name="style_shadow_label">เงาตกกระทบ</string>
+    <string name="style_size_format">ขนาดข้อความ: %1$d</string>
+</resources>

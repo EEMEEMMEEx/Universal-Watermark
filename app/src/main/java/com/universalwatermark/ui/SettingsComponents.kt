@@ -220,7 +220,7 @@ fun TextInputDialog(
                     value = text,
                     onValueChange = { text = it },
                     placeholder = if (placeholder != null) {
-                        { Text(placeholder, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)) }
+                        { Text(placeholder, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     } else null,
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true

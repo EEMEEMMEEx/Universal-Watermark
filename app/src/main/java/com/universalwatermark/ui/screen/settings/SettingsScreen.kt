@@ -16,11 +16,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import com.universalwatermark.BuildConfig
+import com.universalwatermark.R
+import com.universalwatermark.ui.components.ProCard
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
@@ -34,10 +36,13 @@ fun SettingsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("ตั้งค่า (Settings)") },
+                title = { Text(stringResource(R.string.settings_title)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.common_back)
+                        )
                     }
                 }
             )
@@ -47,61 +52,61 @@ fun SettingsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(16.dp)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
-                SettingsCategoryItem(
-                    icon = Icons.Outlined.WorkOutline,
-                    title = "ข้อมูลงาน (Workflow Info)",
-                    subtitle = "Project, Inspector, Notes, Tags",
-                    onClick = onNavigateToWorkflow
-                )
-                HorizontalDivider()
+                ProCard(modifier = Modifier.fillMaxWidth()) {
+                    SettingsCategoryItem(
+                        icon = Icons.Outlined.WorkOutline,
+                        title = stringResource(R.string.settings_cat_workflow_title),
+                        subtitle = stringResource(R.string.settings_cat_workflow_subtitle),
+                        onClick = onNavigateToWorkflow
+                    )
+                    HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                    SettingsCategoryItem(
+                        icon = Icons.Outlined.Palette,
+                        title = stringResource(R.string.settings_cat_style_title),
+                        subtitle = stringResource(R.string.settings_cat_style_subtitle),
+                        onClick = onNavigateToStyle
+                    )
+                    HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                    SettingsCategoryItem(
+                        icon = Icons.Outlined.LocationOn,
+                        title = stringResource(R.string.settings_cat_content_title),
+                        subtitle = stringResource(R.string.settings_cat_content_subtitle),
+                        onClick = onNavigateToContent
+                    )
+                    HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                    SettingsCategoryItem(
+                        icon = Icons.Outlined.Settings,
+                        title = stringResource(R.string.settings_cat_system_title),
+                        subtitle = stringResource(R.string.settings_cat_system_subtitle),
+                        onClick = onNavigateToSystem
+                    )
+                }
             }
             item {
-                SettingsCategoryItem(
-                    icon = Icons.Outlined.Palette,
-                    title = "ดีไซน์ (Style & Theme)",
-                    subtitle = "Template, Font, Color, Size, Logo",
-                    onClick = onNavigateToStyle
-                )
-                HorizontalDivider()
+                ProCard(modifier = Modifier.fillMaxWidth()) {
+                    SettingsCategoryItem(
+                        icon = Icons.Outlined.Policy,
+                        title = stringResource(R.string.settings_cat_privacy_title),
+                        subtitle = stringResource(R.string.settings_cat_privacy_subtitle),
+                        onClick = {
+                            uriHandler.openUri("https://bearnannan.github.io/Universal-Watermark/privacy_policy")
+                        }
+                    )
+                }
             }
             item {
-                SettingsCategoryItem(
-                    icon = Icons.Outlined.LocationOn,
-                    title = "ข้อมูลที่แสดง (Display Content)",
-                    subtitle = "Date/Time, Location, GPS, Compass, Altitude",
-                    onClick = onNavigateToContent
-                )
-                HorizontalDivider()
-            }
-            item {
-                SettingsCategoryItem(
-                    icon = Icons.Outlined.Settings,
-                    title = "ระบบ (System & Output)",
-                    subtitle = "Format, Quality, Naming, Folders",
-                    onClick = onNavigateToSystem
-                )
-                HorizontalDivider()
-            }
-            item {
-                SettingsCategoryItem(
-                    icon = Icons.Outlined.Policy,
-                    title = "นโยบายความเป็นส่วนตัว",
-                    subtitle = "Privacy Policy",
-                    onClick = {
-                        uriHandler.openUri("https://bearnannan.github.io/Universal-Watermark/privacy_policy")
-                    }
-                )
-            }
-            item {
-                Spacer(modifier = Modifier.height(24.dp))
                 Text(
-                    text = "Universal Watermark v${BuildConfig.VERSION_NAME}",
+                    text = "${stringResource(R.string.app_name)} v${BuildConfig.VERSION_NAME}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.fillMaxWidth()
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp)
                 )
             }
         }
@@ -119,7 +124,7 @@ fun SettingsCategoryItem(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(vertical = 16.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -133,14 +138,13 @@ fun SettingsCategoryItem(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = subtitle,
-                fontSize = 14.sp,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }

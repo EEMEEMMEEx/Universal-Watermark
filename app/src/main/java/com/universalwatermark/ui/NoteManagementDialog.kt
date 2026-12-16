@@ -33,10 +33,6 @@ import androidx.compose.ui.window.Dialog
 import java.io.BufferedReader
 import java.io.InputStreamReader
 
-private val DarkGray = Color(0xFF1E1E1E)
-private val WhiteColor = Color.White
-private val OrangeAccent = Color(0xFFFF8C42)
-
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun NoteManagementDialog(
@@ -86,29 +82,27 @@ fun NoteManagementDialog(
         Dialog(onDismissRequest = { showAddDialog = false }) {
             Surface(
                 shape = MaterialTheme.shapes.medium,
-                color = DarkGray,
+                color = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(16.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text("เพิ่ม Note ใหม่", color = WhiteColor, fontWeight = FontWeight.Bold)
+                    Text(
+                        "เพิ่ม Note ใหม่",
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.Bold
+                    )
                     Spacer(modifier = Modifier.height(12.dp))
                     OutlinedTextField(
                         value = newNoteText,
                         onValueChange = { newNoteText = it },
                         singleLine = true,
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = WhiteColor,
-                            unfocusedTextColor = WhiteColor,
-                            cursorColor = OrangeAccent,
-                            focusedBorderColor = OrangeAccent,
-                            unfocusedBorderColor = WhiteColor.copy(alpha = 0.5f)
-                        ),
                         modifier = Modifier.fillMaxWidth()
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
                         TextButton(onClick = { showAddDialog = false }) {
-                            Text("ยกเลิก", color = OrangeAccent)
+                            Text("ยกเลิก")
                         }
                         Button(
                             onClick = {
@@ -117,10 +111,9 @@ fun NoteManagementDialog(
                                     newNoteText = ""
                                     showAddDialog = false
                                 }
-                            },
-                            colors = ButtonDefaults.buttonColors(containerColor = OrangeAccent)
+                            }
                         ) {
-                            Text("เพิ่ม", color = WhiteColor)
+                            Text("เพิ่ม")
                         }
                     }
                 }
@@ -131,7 +124,8 @@ fun NoteManagementDialog(
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             shape = RoundedCornerShape(16.dp),
-            color = DarkGray,
+            color = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(max = 500.dp)
@@ -144,7 +138,7 @@ fun NoteManagementDialog(
                 // Title
                 Text(
                     text = "จัดการ Notes",
-                    color = WhiteColor,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -155,14 +149,7 @@ fun NoteManagementDialog(
                 OutlinedTextField(
                     value = selectedNote,
                     onValueChange = { selectedNote = it },
-                    label = { Text("ข้อความปัจจุบัน", color = WhiteColor.copy(alpha = 0.7f)) },
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = WhiteColor,
-                        unfocusedTextColor = WhiteColor,
-                        cursorColor = OrangeAccent,
-                        focusedBorderColor = OrangeAccent,
-                        unfocusedBorderColor = WhiteColor.copy(alpha = 0.5f)
-                    ),
+                    label = { Text("ข้อความปัจจุบัน") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
@@ -173,10 +160,10 @@ fun NoteManagementDialog(
                 OutlinedButton(
                     onClick = { showAddDialog = true },
                     modifier = Modifier.fillMaxWidth(),
-                    border = BorderStroke(1.dp, OrangeAccent),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
                     shape = RoundedCornerShape(8.dp)
                 ) {
-                    Text("+ เพิ่ม Note ใหม่", color = OrangeAccent)
+                    Text("+ เพิ่ม Note ใหม่")
                 }
                 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -185,7 +172,7 @@ fun NoteManagementDialog(
                 if (savedNotes.isNotEmpty()) {
                     Text(
                         "Notes ที่บันทึกไว้:",
-                        color = WhiteColor.copy(alpha = 0.7f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 12.sp
                     )
                     Spacer(modifier = Modifier.height(8.dp))
@@ -211,14 +198,14 @@ fun NoteManagementDialog(
                                         modifier = Modifier
                                             .size(16.dp)
                                             .clickable { onRemoveNote(note) },
-                                        tint = Color.Red.copy(alpha = 0.7f)
+                                        tint = MaterialTheme.colorScheme.error
                                     )
                                 },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    containerColor = WhiteColor.copy(alpha = 0.1f),
-                                    selectedContainerColor = OrangeAccent.copy(alpha = 0.3f),
-                                    labelColor = WhiteColor,
-                                    selectedLabelColor = WhiteColor
+                                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    labelColor = MaterialTheme.colorScheme.onSurface,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
                                 )
                             )
                         }
@@ -231,7 +218,7 @@ fun NoteManagementDialog(
                 if (noteHistory.isNotEmpty()) {
                     Text(
                         "ที่ใช้ล่าสุด (Recent):",
-                        color = WhiteColor.copy(alpha = 0.7f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 12.sp
                     )
                     Spacer(modifier = Modifier.height(8.dp))
@@ -240,12 +227,16 @@ fun NoteManagementDialog(
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(8.dp))
-                                    .background(WhiteColor.copy(alpha = 0.1f))
-                                    .border(1.dp, WhiteColor.copy(alpha = 0.2f), RoundedCornerShape(8.dp))
+                                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                                    .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
                                     .clickable { selectedNote = noteHistory[index] }
                                     .padding(horizontal = 12.dp, vertical = 6.dp)
                             ) {
-                                Text(noteHistory[index], color = WhiteColor, fontSize = 12.sp)
+                                Text(
+                                    noteHistory[index],
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    fontSize = 12.sp
+                                )
                             }
                         }
                     }
@@ -255,7 +246,7 @@ fun NoteManagementDialog(
                 if (savedNotes.isEmpty() && noteHistory.isEmpty()) {
                     Text(
                         "ยังไม่มี Notes ที่บันทึกไว้ กดปุ่มด้านบนเพื่อเพิ่ม หรือ Import จากไฟล์",
-                        color = WhiteColor.copy(alpha = 0.5f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 12.sp
                     )
                     Spacer(modifier = Modifier.height(16.dp))
@@ -268,14 +259,14 @@ fun NoteManagementDialog(
                 ) {
                     TextButton(
                         onClick = onClearNotes,
-                        colors = ButtonDefaults.textButtonColors(contentColor = Color.Red.copy(alpha = 0.8f))
+                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                     ) {
                         Text("ล้างทั้งหมด")
                     }
                     
                     Row {
                         TextButton(onClick = { importLauncher.launch(arrayOf("text/plain")) }) {
-                            Text("Import", color = OrangeAccent)
+                            Text("Import")
                         }
                         TextButton(onClick = {
                             // Export Notes
@@ -310,7 +301,7 @@ fun NoteManagementDialog(
                                 Toast.makeText(context, "ไม่มี Notes ให้ Export", Toast.LENGTH_SHORT).show()
                             }
                         }) {
-                            Text("Export", color = OrangeAccent)
+                            Text("Export")
                         }
                     }
                 }
@@ -323,14 +314,13 @@ fun NoteManagementDialog(
                     horizontalArrangement = Arrangement.End
                 ) {
                     TextButton(onClick = onDismiss) {
-                        Text("ยกเลิก", color = OrangeAccent)
+                        Text("ยกเลิก")
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     Button(
-                        onClick = { onConfirm(selectedNote) },
-                        colors = ButtonDefaults.buttonColors(containerColor = OrangeAccent)
+                        onClick = { onConfirm(selectedNote) }
                     ) {
-                        Text("ตกลง", color = WhiteColor)
+                        Text("ตกลง")
                     }
                 }
             }

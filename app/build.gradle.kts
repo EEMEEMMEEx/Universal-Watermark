@@ -36,8 +36,8 @@ android {
         applicationId = "com.universalwatermark"
         minSdk = 26
         targetSdk = 35
-        versionCode = 331
-        versionName = "3.3.1"
+        versionCode = 360
+        versionName = "3.6.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

@@ -50,13 +50,13 @@ fun ReorderTextDialog(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Color(0xFFEEEEEE))
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
                         .padding(12.dp)
                 ) {
                     Text(
                         text = "เคล็ดลับ: กดค้างเพื่อเปลี่ยนลำดับข้อความ",
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color.Gray,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.align(Alignment.Center)
                     )
                 }
@@ -134,7 +134,10 @@ fun DraggableItem(
     var deployment by remember { mutableStateOf(false) }
 
     Card(
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            contentColor = MaterialTheme.colorScheme.onSurface
+        ),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         modifier = Modifier
             .fillMaxWidth()
@@ -147,13 +150,13 @@ fun DraggableItem(
             Icon(
                 imageVector = Icons.Default.Menu,
                 contentDescription = "Drag",
-                tint = Color.Gray
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.width(12.dp))
             Text(
                 text = item.displayName,
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color.Black,
+                color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f)
             )
             
@@ -162,13 +165,21 @@ fun DraggableItem(
                 onClick = { if(index > 0) onMove(index, index - 1) },
                 enabled = index > 0
             ) {
-               Text("▲", fontSize = 12.sp, color = Color.Black)
+                Text(
+                    "▲",
+                    fontSize = 12.sp,
+                    color = if (index > 0) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
+                )
             }
             IconButton(
                 onClick = { if(index < itemCount - 1) onMove(index, index + 1) },
                 enabled = index < itemCount - 1
             ) {
-               Text("▼", fontSize = 12.sp, color = Color.Black)
+                Text(
+                    "▼",
+                    fontSize = 12.sp,
+                    color = if (index < itemCount - 1) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
+                )
             }
         }
     }

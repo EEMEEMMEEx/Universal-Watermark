@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: "Release tag matching app/build.gradle.kts versionName (e.g. v3.3.1)"
+        description: "Release tag matching app/build.gradle.kts versionName (e.g. vX.Y.Z)"
         required: true
         type: string
 

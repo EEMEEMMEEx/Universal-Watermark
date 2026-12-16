@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material3.*
@@ -20,9 +21,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
+import com.universalwatermark.R
 import com.universalwatermark.ui.SettingsToggleItem
 import com.universalwatermark.ui.components.ProButton
 import com.universalwatermark.ui.components.ProCard
@@ -30,7 +33,8 @@ import com.universalwatermark.ui.components.ProCard
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BatchWatermarkScreen(
-    onNavigateBack: () -> Unit,
+    onNavigateBack: (() -> Unit)? = null,
+    onNavigateToSettings: (() -> Unit)? = null,
     onNavigateToHistory: () -> Unit,
     viewModel: BatchWatermarkViewModel = hiltViewModel()
 ) {
@@ -47,10 +51,25 @@ fun BatchWatermarkScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("ประทับลายน้ำหลายรูป (Batch)") },
+                title = { Text(stringResource(R.string.batch_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    if (onNavigateBack != null) {
+                        IconButton(onClick = onNavigateBack) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.common_back)
+                            )
+                        }
+                    }
+                },
+                actions = {
+                    if (onNavigateToSettings != null) {
+                        IconButton(onClick = onNavigateToSettings) {
+                            Icon(
+                                Icons.Default.Settings,
+                                contentDescription = stringResource(R.string.dashboard_settings_cd)
+                            )
+                        }
                     }
                 }
             )
@@ -75,16 +94,16 @@ fun BatchWatermarkScreen(
                 Icon(Icons.Outlined.PhotoLibrary, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    if (uiState.selectedUris.isEmpty()) "เลือกรูปภาพจากแกลเลอรี"
-                    else "เลือกใหม่ (${uiState.selectedUris.size} รูป)"
+                    if (uiState.selectedUris.isEmpty()) stringResource(R.string.batch_pick_photos)
+                    else stringResource(R.string.batch_pick_again, uiState.selectedUris.size)
                 )
             }
 
             ProCard(modifier = Modifier.fillMaxWidth()) {
                 Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
                     SettingsToggleItem(
-                        title = "ประทับซ้ำแม้เคยทำแล้ว",
-                        subtitle = "บังคับประมวลผลรูปที่เคยอยู่ในประวัติอีกครั้ง",
+                        title = stringResource(R.string.batch_force_title),
+                        subtitle = stringResource(R.string.batch_force_subtitle),
                         isEnabled = uiState.forceReprocess,
                         onToggle = { if (!uiState.isRunning) viewModel.setForceReprocess(it) }
                     )
@@ -101,9 +120,9 @@ fun BatchWatermarkScreen(
                     ) {
                         Text(
                             text = if (uiState.isFinished) {
-                                "เสร็จสิ้น: สำเร็จ ${uiState.completedCount} / ล้มเหลว ${uiState.failedCount}"
+                                stringResource(R.string.batch_finished_summary, uiState.completedCount, uiState.failedCount)
                             } else {
-                                "กำลังประมวลผล $processed / ${uiState.totalCount} รูป..."
+                                stringResource(R.string.batch_processing_summary, processed, uiState.totalCount)
                             },
                             style = MaterialTheme.typography.titleSmall
                         )
@@ -116,7 +135,7 @@ fun BatchWatermarkScreen(
                                 onClick = onNavigateToHistory,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Text("เปิดดูใน Gallery History")
+                                Text(stringResource(R.string.batch_open_history))
                             }
                         }
                     }
@@ -124,6 +143,7 @@ fun BatchWatermarkScreen(
             }
 
             if (uiState.selectedUris.isNotEmpty()) {
+                val photoCd = stringResource(R.string.batch_photo_cd)
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(3),
                     modifier = Modifier
@@ -135,7 +155,7 @@ fun BatchWatermarkScreen(
                     items(uiState.selectedUris) { uri ->
                         AsyncImage(
                             model = uri,
-                            contentDescription = "Selected Batch Photo",
+                            contentDescription = photoCd,
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .aspectRatio(1f)
@@ -151,7 +171,7 @@ fun BatchWatermarkScreen(
                 ) {
                     Icon(Icons.Outlined.PlayArrow, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("เริ่มประทับลายน้ำ ${uiState.selectedUris.size} รูป")
+                    Text(stringResource(R.string.batch_start_button, uiState.selectedUris.size))
                 }
             } else {
                 Box(
@@ -161,7 +181,7 @@ fun BatchWatermarkScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "เลือกรูปภาพเก่าที่ต้องการประทับลายน้ำพร้อมกันได้สูงสุด 50 รูป",
+                        text = stringResource(R.string.batch_empty_hint),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

@@ -2,4 +2,110 @@
 <resources>
     <string name="app_name">Universal Watermark</string>
     <string name="unknown_location">Unknown Location</string>
+
+    <!-- Common -->
+    <string name="common_back">Back</string>
+    <string name="common_delete">Delete</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_batch">Batch</string>
+    <string name="nav_verify">Verify</string>
+    <string name="nav_history">History</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_settings_cd">Settings</string>
+    <string name="dashboard_service_title">Watermark service</string>
+    <string name="dashboard_service_running">Running</string>
+    <string name="dashboard_service_stopped">Stopped</string>
+    <string name="dashboard_preview_title">Live preview</string>
+    <string name="dashboard_preview_hint">Tap to reposition</string>
+    <string name="dashboard_action_batch">Batch watermark</string>
+    <string name="dashboard_action_verify">Verify</string>
+    <string name="dashboard_action_history">History</string>
+    <string name="dashboard_permission_required">Allow all required permissions to enable the watermark service.</string>
+    <string name="dashboard_permission_settings">Settings</string>
+
+    <!-- Live preview 3x3 grid -->
+    <string name="preview_position_format">Place watermark: %1$s</string>
+    <string name="pos_top_left">Top left</string>
+    <string name="pos_top_center">Top center</string>
+    <string name="pos_top_right">Top right</string>
+    <string name="pos_center_left">Center left</string>
+    <string name="pos_center">Center</string>
+    <string name="pos_center_right">Center right</string>
+    <string name="pos_bottom_left">Bottom left</string>
+    <string name="pos_bottom_center">Bottom center</string>
+    <string name="pos_bottom_right">Bottom right</string>
+
+    <!-- Batch screen -->
+    <string name="batch_title">Batch watermark</string>
+    <string name="batch_pick_photos">Select photos from gallery</string>
+    <string name="batch_pick_again">Change selection (%1$d photos)</string>
+    <string name="batch_force_title">Reprocess existing photos</string>
+    <string name="batch_force_subtitle">Force watermarking photos already in history</string>
+    <string name="batch_finished_summary">Done: %1$d succeeded, %2$d failed</string>
+    <string name="batch_processing_summary">Processing %1$d / %2$d photos…</string>
+    <string name="batch_open_history">Open in History</string>
+    <string name="batch_start_button">Watermark %1$d photos</string>
+    <string name="batch_empty_hint">Select up to 50 photos to watermark at once.</string>
+    <string name="batch_photo_cd">Selected batch photo</string>
+
+    <!-- Verify screen -->
+    <string name="verify_title">Verify photo</string>
+    <string name="verify_pick_photo">Select photo to verify</string>
+    <string name="verify_photo_cd">Selected photo</string>
+    <string name="verify_status_verified">Verified</string>
+    <string name="verify_status_legacy">Legacy signature (v1)</string>
+    <string name="verify_status_tampered">Photo tampered</string>
+    <string name="verify_status_invalid">Invalid signature</string>
+    <string name="verify_status_unsigned">No digital signature</string>
+    <string name="verify_status_error">Unable to verify</string>
+    <string name="verify_metadata_title">Signed metadata</string>
+    <string name="verify_meta_artist">Artist</string>
+    <string name="verify_meta_captured_at">Signed at</string>
+    <string name="verify_meta_gps">GPS</string>
+    <string name="verify_meta_software">Software</string>
+    <string name="verify_meta_fingerprint">Key fingerprint</string>
+    <string name="verify_meta_key_source">Key source</string>
+    <string name="verify_key_this_device">This device</string>
+    <string name="verify_key_other_device">Other / unknown device</string>
+
+    <!-- History screen -->
+    <string name="history_title">History</string>
+    <string name="history_empty_title">No watermarked photos yet</string>
+    <string name="history_empty_subtitle">Turn on the watermark service or process existing photos in Batch.</string>
+    <string name="history_empty_cta">Open Batch watermark</string>
+    <string name="history_photo_cd">Watermarked photo</string>
+    <string name="history_verify_cd">Verify signature</string>
+
+    <!-- Settings hub -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_cat_workflow_title">Workflow info</string>
+    <string name="settings_cat_workflow_subtitle">Project, inspector, notes, tags</string>
+    <string name="settings_cat_style_title">Style &amp; theme</string>
+    <string name="settings_cat_style_subtitle">Template, font, color, size, logo</string>
+    <string name="settings_cat_content_title">Display content</string>
+    <string name="settings_cat_content_subtitle">Date/time, address, GPS, compass, altitude</string>
+    <string name="settings_cat_system_title">System &amp; output</string>
+    <string name="settings_cat_system_subtitle">Format, quality, naming, folders</string>
+    <string name="settings_cat_privacy_title">Privacy policy</string>
+    <string name="settings_cat_privacy_subtitle">View online privacy policy</string>
+
+    <!-- Style settings -->
+    <string name="style_template_section">Watermark template</string>
+    <string name="style_template_classic">Classic</string>
+    <string name="style_template_modern">Modern Pro</string>
+    <string name="style_template_minimal">Minimal</string>
+    <string name="style_template_change">Change template</string>
+    <string name="style_template_dialog_title">Choose watermark template</string>
+    <string name="style_logo_section">Custom logo</string>
+    <string name="style_logo_set">Configured</string>
+    <string name="style_logo_none">No logo selected</string>
+    <string name="style_logo_pick">Choose logo</string>
+    <string name="style_text_section">Text appearance</string>
+    <string name="style_font_label">Font</string>
+    <string name="style_bold_label">Bold text</string>
+    <string name="style_shadow_label">Drop shadow</string>
+    <string name="style_size_format">Text size: %1$d</string>
 </resources>
