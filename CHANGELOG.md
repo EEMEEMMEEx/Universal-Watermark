@@ -1,5 +1,15 @@
 # Changelog
 
+## [2026-12-17 10:25]
+
+- **Files Modified:** `app/build.gradle.kts`, `AndroidManifest.xml`, `res/xml/file_paths.xml`, `updater/OtaUpdateManager.kt`, `updater/PlayUpdateManager.kt`, `updater/OtaInstallReceiver.kt`, `updater/OtaPackageReplacedReceiver.kt`, `ui/components/AppUpdateCard.kt`, `MainActivity.kt`, `SettingsScreen.kt`, `values/strings.xml`, `values-th/strings.xml`, `app/src/test/.../updater/`
+- **Changes:**
+  - อัปเกรดเวอร์ชันแอปเป็น **3.7.0** (`versionCode = 370`)
+  - เพิ่มระบบ **GitHub OTA Update** (`OtaUpdateManager`) เช็ก `/releases/latest`, โหลด APK ลง cache, ตรวจขนาด + SHA-256 + `packageName` + `versionCode` + signing certificate, ติดตั้งผ่าน `PackageInstaller.Session`, และลบไฟล์/relaunch อัตโนมัติหลัง `MY_PACKAGE_REPLACED`
+  - เพิ่มระบบ **Google Play In-App Update** (`PlayUpdateManager` รองรับ Flexible/Immediate) แยกแหล่งติดตั้งด้วย `com.android.vending` และซ่อน UI ของ Play เมื่อติดตั้งแบบ sideload
+  - เพิ่ม **Soft Update Dialog** แบบกด "ไว้ภายหลัง" ได้เมื่อเปิดแอป พร้อมการ์ด `AppUpdateCard` บนหน้า `SettingsScreen` (EN/TH) และ Unit Tests สำหรับทั้ง `OtaUpdateManager` และ `PlayUpdateManager`
+- **Reason:** เพิ่มระบบอัปเดตในแอปแบบครบวงจรทั้งสำหรับผู้ใช้ที่ติดตั้งจาก GitHub Release (sideload) และ Google Play
+
 ## [2026-12-16 21:40]
 
 - **Files Modified:** `values/strings.xml`, `values-th/strings.xml`, `WatermarkNavGraph.kt`, `BatchWatermarkScreen.kt`, `VerifyPhotoScreen.kt`, `WatermarkHistoryScreen.kt`, `SettingsScreen.kt`, `StyleSettingsScreen.kt`, `app/build.gradle.kts`, `.github/workflows/release-apk.yml`

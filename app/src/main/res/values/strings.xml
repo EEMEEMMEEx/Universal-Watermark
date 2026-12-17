@@ -108,4 +108,40 @@
     <string name="style_bold_label">Bold text</string>
     <string name="style_shadow_label">Drop shadow</string>
     <string name="style_size_format">Text size: %1$d</string>
+
+    <!-- App updates (OTA & Play In-App) -->
+    <string name="update_section_title">App updates</string>
+    <string name="update_current_version">Current version: v%1$s (%2$d)</string>
+    <string name="update_auto_check_title">Auto-check on startup</string>
+    <string name="update_auto_check_subtitle">Check GitHub Releases when opening the app</string>
+    <string name="update_status_checking">Checking for updates…</string>
+    <string name="update_status_up_to_date">Up to date (v%1$s)</string>
+    <string name="update_status_available">New version available: v%1$s</string>
+    <string name="update_status_downloading">Downloading v%1$s… %2$d%%</string>
+    <string name="update_status_ready">v%1$s downloaded and verified</string>
+    <string name="update_status_installing">Installing v%1$s…</string>
+    <string name="update_status_play_available">Google Play update available (build %1$d)</string>
+    <string name="update_status_play_downloading">Downloading via Google Play… %1$d%%</string>
+    <string name="update_status_play_downloaded">Update downloaded. Restart to finish installing.</string>
+    <string name="update_action_check">Check for updates</string>
+    <string name="update_action_check_again">Check again</string>
+    <string name="update_action_download">Download v%1$s</string>
+    <string name="update_action_cancel">Cancel</string>
+    <string name="update_action_install">Install v%1$s</string>
+    <string name="update_action_retry">Retry</string>
+    <string name="update_action_allow_install">Allow install</string>
+    <string name="update_action_play_update">Update via Play Store</string>
+    <string name="update_action_play_complete">Restart to install</string>
+    <string name="update_dialog_title">Update available: v%1$s</string>
+    <string name="update_dialog_play_title">Update available (build %1$d)</string>
+    <string name="update_dialog_ota_body">A new signed release is available on GitHub. Download and verify before installing.</string>
+    <string name="update_dialog_ready_body">v%1$s is downloaded and verified. Ready to install.</string>
+    <string name="update_dialog_play_body">Update safely via Google Play without downloading an APK manually.</string>
+    <string name="update_dialog_later">Later</string>
+    <string name="update_dialog_update_now">Update now</string>
+    <string name="update_channel_name">App updates</string>
+    <string name="update_notif_confirm_title">Confirm update to v%1$s</string>
+    <string name="update_notif_confirm_body">Tap to continue installing Universal Watermark.</string>
+    <string name="update_notif_done_title">Updated to v%1$s</string>
+    <string name="update_notif_done_body">Tap to open Universal Watermark.</string>
 </resources>
