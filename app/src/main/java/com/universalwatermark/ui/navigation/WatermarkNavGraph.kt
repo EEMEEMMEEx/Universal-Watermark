@@ -56,11 +56,24 @@ private val topLevelTabs = listOf(
 )
 
 @Composable
-fun WatermarkNavGraph() {
+fun WatermarkNavGraph(
+    pendingVerifyUri: String? = null,
+    onPendingVerifyConsumed: () -> Unit = {}
+) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     val currentVerifyUri = backStackEntry?.arguments?.getString("uri")
+
+    androidx.compose.runtime.LaunchedEffect(pendingVerifyUri) {
+        if (!pendingVerifyUri.isNullOrBlank()) {
+            val encoded = Uri.encode(pendingVerifyUri)
+            navController.navigate("verify?uri=$encoded") {
+                launchSingleTop = true
+            }
+            onPendingVerifyConsumed()
+        }
+    }
 
     val showBottomBar = when (currentRoute) {
         "dashboard", "batch", "history" -> true

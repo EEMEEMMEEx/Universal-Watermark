@@ -6,6 +6,7 @@
     <!-- Common -->
     <string name="common_back">Back</string>
     <string name="common_delete">Delete</string>
+    <string name="common_close">Close</string>
 
     <!-- Bottom navigation -->
     <string name="nav_home">Home</string>
@@ -144,4 +145,34 @@
     <string name="update_notif_confirm_body">Tap to continue installing Universal Watermark.</string>
     <string name="update_notif_done_title">Updated to v%1$s</string>
     <string name="update_notif_done_body">Tap to open Universal Watermark.</string>
+    <string name="update_deferred_busy">Watermarking is in progress. Stop the service or wait for batch processing to finish before installing.</string>
+
+    <!-- Presets -->
+    <string name="preset_dialog_title">Presets &amp; profiles</string>
+    <string name="preset_name_hint">New preset name</string>
+    <string name="preset_save_cd">Save current settings as preset</string>
+    <string name="preset_overwrite_cd">Overwrite preset with current settings</string>
+    <string name="preset_empty_hint">No saved presets yet. Save your current project, style, and folder settings for 1-tap switching.</string>
+    <string name="preset_chip_default">Presets</string>
+    <string name="preset_active_format">Preset: %1$s</string>
+    <string name="settings_cat_presets_title">Presets &amp; profiles</string>
+    <string name="settings_cat_presets_subtitle">Save and switch watermark configurations</string>
+
+    <!-- Language -->
+    <string name="settings_cat_language_title">Language</string>
+    <string name="language_system">System default</string>
+    <string name="language_english">English</string>
+    <string name="language_thai">ไทย</string>
+
+    <!-- History search, selection & export -->
+    <string name="history_search_hint">Search project, tag, or metadata…</string>
+    <string name="history_filter_all">All</string>
+    <string name="history_filter_success">Success</string>
+    <string name="history_filter_failed">Failed</string>
+    <string name="history_selected_count">%1$d selected</string>
+    <string name="history_select_all_cd">Select all</string>
+    <string name="history_export_pdf_cd">Export PDF report</string>
+    <string name="history_export_zip_cd">Export ZIP archive</string>
+    <string name="history_delete_confirm_title">Delete selected items?</string>
+    <string name="history_delete_confirm_body">Remove %1$d entries from history? (Saved photo files are not deleted.)</string>
 </resources>

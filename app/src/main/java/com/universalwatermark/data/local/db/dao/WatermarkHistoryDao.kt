@@ -20,4 +20,7 @@ interface WatermarkHistoryDao {
     
     @Query("DELETE FROM watermark_history WHERE id = :id")
     suspend fun deleteHistory(id: Long)
+
+    @Query("DELETE FROM watermark_history WHERE id IN (:ids)")
+    suspend fun deleteByIds(ids: List<Long>)
 }

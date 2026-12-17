@@ -26,6 +26,7 @@ import androidx.core.content.pm.PackageInfoCompat
 import com.universalwatermark.BuildConfig
 import com.universalwatermark.MainActivity
 import com.universalwatermark.R
+import com.universalwatermark.service.WorkActivityTracker
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -767,7 +768,21 @@ object OtaUpdateManager {
         return FileProvider.getUriForFile(context, "${context.packageName}.provider", apkFile)
     }
 
+    @Volatile
+    internal var isBusyProvider: () -> Boolean = { WorkActivityTracker.isBusy() }
+
+    fun shouldDeferInstall(isBusy: Boolean = isBusyProvider()): Boolean = isBusy
+
     fun installDownloadedApk(context: Context, releaseInfo: ReleaseInfo, apkFilePath: String) {
+        if (shouldDeferInstall()) {
+            _state.value = OtaState.Error(
+                context.getString(R.string.update_deferred_busy),
+                OtaErrorKind.GENERAL,
+                releaseInfo = releaseInfo,
+                apkFilePath = apkFilePath
+            )
+            return
+        }
         val appContext = context.applicationContext
         findActivity(context)?.let { activity ->
             currentActivityRef = WeakReference(activity)

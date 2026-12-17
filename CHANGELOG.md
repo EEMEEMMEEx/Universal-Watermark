@@ -1,5 +1,15 @@
 # Changelog
 
+## [2026-12-17 13:50]
+
+- **Files Modified:** `app/proguard-rules.pro`, `app/build.gradle.kts`, `.github/workflows/ci.yml`, `.github/workflows/release-apk.yml`, `Theme.kt`, `SettingsScreen.kt`, `SettingsPresetMapper.kt`, `PresetRepository.kt`, `PresetViewModel.kt`, `PresetPickerDialog.kt`, `DashboardScreen.kt`, `WatermarkHistoryDao.kt`, `HistoryFilter.kt`, `HistoryExportManager.kt`, `WatermarkHistoryViewModel.kt`, `WatermarkHistoryScreen.kt`, `file_paths.xml`, `locales_config.xml`, `themes.xml`, `AndroidManifest.xml`, `MainActivity.kt`, `WatermarkNavGraph.kt`, `WorkActivityTracker.kt`, `WatermarkMonitorService.kt`, `BatchWatermarkViewModel.kt`, `PlayUpdateManager.kt`, `OtaUpdateManager.kt`, `values*/strings.xml`, `docs/`, `app/src/test/...`, `app/src/androidTest/...`
+- **Changes:**
+  - อัปเกรดเวอร์ชันแอปเป็น **3.8.0** (`versionCode = 380`)
+  - **Phase 1 (Stability & Tech Debt):** สร้าง `app/proguard-rules.pro`, อัปเกรด `actions/setup-java@v5`, ย้าย `kotlinOptions` เป็น Kotlin 2.0 `compilerOptions`, เปลี่ยน `statusBarColor`/`navigationBarColor` ใน `Theme.kt` เป็น `enableEdgeToEdge` + `SystemBarStyle`, และอัปเดตลิงก์ Privacy Policy เป็น `eemeemmeex.github.io`
+  - **Phase 2 (User Features):** เพิ่มระบบ **Presets & Profiles** (reuse `WatermarkTemplateEntity` ไม่ต้อง migrate DB) บน `DashboardScreen` และ `SettingsScreen`, เพิ่มค้นหา/กรอง/เลือกหลายรายการลบ/ส่งออก **PDF & ZIP** ใน `WatermarkHistoryScreen`, รองรับ **Share-to-Verify** (`ACTION_SEND` `image/*`), และเพิ่มตัว **สลับภาษา EN/TH/System** ผ่าน `AppCompatDelegate.setApplicationLocales`
+  - **Phase 3 (Update Safety, Tests & Pages):** เพิ่ม `WorkActivityTracker` หน่วงการติดตั้ง/รีสตาร์ต OTA และ Play อัตโนมัติขณะ `WatermarkMonitorService` หรือ `Batch` ทำงาน, เพิ่ม Unit Tests และ Compose UI Test (`AppUpdateCardTest`), และสร้างหน้า **GitHub Pages** (`docs/index.html`) ที่ดึง APK ล่าสุดจาก GitHub Releases อัตโนมัติ
+- **Reason:** ดำเนินการตามแผนพัฒนา Phase 1–3 ที่ได้รับอนุมัติครบถ้วน
+
 ## [2026-12-17 10:25]
 
 - **Files Modified:** `app/build.gradle.kts`, `AndroidManifest.xml`, `res/xml/file_paths.xml`, `updater/OtaUpdateManager.kt`, `updater/PlayUpdateManager.kt`, `updater/OtaInstallReceiver.kt`, `updater/OtaPackageReplacedReceiver.kt`, `ui/components/AppUpdateCard.kt`, `MainActivity.kt`, `SettingsScreen.kt`, `values/strings.xml`, `values-th/strings.xml`, `app/src/test/.../updater/`

@@ -6,6 +6,7 @@
     <!-- Common -->
     <string name="common_back">ย้อนกลับ</string>
     <string name="common_delete">ลบ</string>
+    <string name="common_close">ปิด</string>
 
     <!-- Bottom navigation -->
     <string name="nav_home">หน้าหลัก</string>
@@ -144,4 +145,34 @@
     <string name="update_notif_confirm_body">แตะเพื่อดำเนินการติดตั้ง Universal Watermark ต่อ</string>
     <string name="update_notif_done_title">อัปเดตเป็น v%1$s สำเร็จ</string>
     <string name="update_notif_done_body">แตะเพื่อเปิด Universal Watermark</string>
+    <string name="update_deferred_busy">กำลังประมวลผลลายน้ำอยู่ กรุณาหยุดบริการหรือรอให้งาน Batch เสร็จก่อนติดตั้งอัปเดต</string>
+
+    <!-- Presets -->
+    <string name="preset_dialog_title">โปรไฟล์และพรีเซ็ต</string>
+    <string name="preset_name_hint">ชื่อพรีเซ็ตใหม่</string>
+    <string name="preset_save_cd">บันทึกการตั้งค่าปัจจุบันเป็นพรีเซ็ต</string>
+    <string name="preset_overwrite_cd">บันทึกทับพรีเซ็ตนี้ด้วยการตั้งค่าปัจจุบัน</string>
+    <string name="preset_empty_hint">ยังไม่มีพรีเซ็ตที่บันทึกไว้ บันทึกชุดตั้งค่างาน สไตล์ และโฟลเดอร์เพื่อสลับใช้งานในแตะเดียว</string>
+    <string name="preset_chip_default">พรีเซ็ต</string>
+    <string name="preset_active_format">พรีเซ็ต: %1$s</string>
+    <string name="settings_cat_presets_title">โปรไฟล์และพรีเซ็ต</string>
+    <string name="settings_cat_presets_subtitle">บันทึกและสลับชุดตั้งค่าลายน้ำ</string>
+
+    <!-- Language -->
+    <string name="settings_cat_language_title">ภาษา (Language)</string>
+    <string name="language_system">ตามระบบ</string>
+    <string name="language_english">English</string>
+    <string name="language_thai">ไทย</string>
+
+    <!-- History search, selection & export -->
+    <string name="history_search_hint">ค้นหาโปรเจกต์ แท็ก หรือเมทาดาทา…</string>
+    <string name="history_filter_all">ทั้งหมด</string>
+    <string name="history_filter_success">สำเร็จ</string>
+    <string name="history_filter_failed">ล้มเหลว</string>
+    <string name="history_selected_count">เลือก %1$d รายการ</string>
+    <string name="history_select_all_cd">เลือกทั้งหมด</string>
+    <string name="history_export_pdf_cd">ส่งออกรายงาน PDF</string>
+    <string name="history_export_zip_cd">ส่งออกไฟล์ ZIP</string>
+    <string name="history_delete_confirm_title">ลบรายการที่เลือก?</string>
+    <string name="history_delete_confirm_body">ต้องการลบ %1$d รายการออกจากประวัติหรือไม่? (ไม่ลบไฟล์รูปภาพจริง)</string>
 </resources>

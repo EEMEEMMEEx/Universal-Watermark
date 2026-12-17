@@ -9,6 +9,7 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
+import com.universalwatermark.service.WorkActivityTracker
 import com.universalwatermark.worker.WatermarkWorker
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -79,6 +80,7 @@ class BatchWatermarkViewModel @Inject constructor(
             )
         }
 
+        WorkActivityTracker.setBatchRunning(true)
         _uiState.value = _uiState.value.copy(
             isRunning = true,
             isFinished = false,
@@ -95,6 +97,7 @@ class BatchWatermarkViewModel @Inject constructor(
                 val failed = infos.count { it.state == WorkInfo.State.FAILED || it.state == WorkInfo.State.CANCELLED }
                 val finished = infos.size >= uris.size && infos.all { it.state.isFinished }
 
+                WorkActivityTracker.setBatchRunning(!finished)
                 _uiState.value = _uiState.value.copy(
                     completedCount = succeeded,
                     failedCount = failed,

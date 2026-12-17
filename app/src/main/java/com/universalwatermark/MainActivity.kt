@@ -1,15 +1,18 @@
 package com.universalwatermark
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.IntentCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -22,28 +25,55 @@ import com.universalwatermark.updater.OtaUpdateManager
 import com.universalwatermark.updater.PlayUpdateManager
 import com.universalwatermark.updater.PlayUpdateState
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
+
+    private val sharedVerifyUri = MutableStateFlow<String?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        handleIncomingIntent(intent)
         setContent {
             UniversalWatermarkTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    WatermarkAppRoot()
+                    val pendingVerifyUri by sharedVerifyUri.collectAsStateWithLifecycle()
+                    WatermarkAppRoot(
+                        pendingVerifyUri = pendingVerifyUri,
+                        onPendingVerifyConsumed = { sharedVerifyUri.value = null }
+                    )
                 }
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIncomingIntent(intent)
+    }
+
+    private fun handleIncomingIntent(intent: Intent?) {
+        if (intent?.action == Intent.ACTION_SEND && intent.type?.startsWith("image/") == true) {
+            val uri = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
+            if (uri != null) {
+                sharedVerifyUri.value = uri.toString()
             }
         }
     }
 }
 
 @Composable
-private fun WatermarkAppRoot() {
+private fun WatermarkAppRoot(
+    pendingVerifyUri: String?,
+    onPendingVerifyConsumed: () -> Unit
+) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
@@ -78,7 +108,10 @@ private fun WatermarkAppRoot() {
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    WatermarkNavGraph()
+    WatermarkNavGraph(
+        pendingVerifyUri = pendingVerifyUri,
+        onPendingVerifyConsumed = onPendingVerifyConsumed
+    )
 
     // Soft Update prompt (dismissible; Play Store for Play installs, GitHub OTA for sideload)
     val promptKey: String? = if (isInstalledFromPlay) {

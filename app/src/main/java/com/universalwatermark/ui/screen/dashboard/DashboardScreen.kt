@@ -10,6 +10,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.TouchApp
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.*
 import androidx.compose.ui.res.stringResource
@@ -28,18 +29,23 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.universalwatermark.ui.permission.PermissionHandler
 import com.universalwatermark.ui.components.LivePreviewCard
+import com.universalwatermark.ui.components.PresetPickerDialog
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun DashboardScreen(
     onNavigateToSettings: () -> Unit,
-    viewModel: DashboardViewModel = hiltViewModel()
+    viewModel: DashboardViewModel = hiltViewModel(),
+    presetViewModel: PresetViewModel = hiltViewModel()
 ) {
     val isServiceEnabled by viewModel.isServiceEnabled.collectAsState()
     val cameraSettings by viewModel.cameraSettings.collectAsState()
+    val presets by presetViewModel.presets.collectAsState()
+    val activePreset by presetViewModel.activePreset.collectAsState()
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var showPermissionBanner by remember { mutableStateOf(false) }
+    var showPresetDialog by remember { mutableStateOf(false) }
 
     DisposableEffect(lifecycleOwner, context) {
         val observer = LifecycleEventObserver { _, event ->
@@ -171,7 +177,39 @@ fun DashboardScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(12.dp))
+
+            AssistChip(
+                onClick = { showPresetDialog = true },
+                label = {
+                    Text(
+                        text = activePreset?.name?.let { stringResource(R.string.preset_active_format, it) }
+                            ?: stringResource(R.string.preset_chip_default)
+                    )
+                },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Outlined.Tune,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                },
+                modifier = Modifier.align(Alignment.Start)
+            )
+
+            if (showPresetDialog) {
+                PresetPickerDialog(
+                    presets = presets,
+                    activePresetId = activePreset?.id,
+                    onDismiss = { showPresetDialog = false },
+                    onSelect = { presetViewModel.applyPreset(it) },
+                    onSaveNew = { presetViewModel.saveCurrentAsPreset(it) },
+                    onOverwrite = { presetViewModel.saveCurrentAsPreset(it.name, it.id) },
+                    onDelete = { presetViewModel.deletePreset(it) }
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
 
 
 

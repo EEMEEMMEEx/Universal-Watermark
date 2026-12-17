@@ -82,6 +82,7 @@ class WatermarkMonitorService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        WorkActivityTracker.setMonitorRunning(true)
         val notification: Notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("Universal Watermark is Active")
             .setContentText("Monitoring for new photos...")
@@ -113,6 +114,7 @@ class WatermarkMonitorService : Service() {
     }
 
     override fun onDestroy() {
+        WorkActivityTracker.setMonitorRunning(false)
         super.onDestroy()
         contentObserver?.let {
             contentResolver.unregisterContentObserver(it)

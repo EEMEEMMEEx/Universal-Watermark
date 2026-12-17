@@ -16,6 +16,8 @@ import com.google.android.play.core.install.InstallStateUpdatedListener
 import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.InstallStatus
 import com.google.android.play.core.install.model.UpdateAvailability
+import com.universalwatermark.R
+import com.universalwatermark.service.WorkActivityTracker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -185,7 +187,16 @@ object PlayUpdateManager {
         }
     }
 
+    @Volatile
+    internal var isBusyProvider: () -> Boolean = { WorkActivityTracker.isBusy() }
+
+    fun shouldDeferUpdateRestart(isBusy: Boolean = isBusyProvider()): Boolean = isBusy
+
     suspend fun startUpdate(context: Context): Result<PlayUpdateAction> {
+        if (shouldDeferUpdateRestart()) {
+            val msg = context.getString(R.string.update_deferred_busy)
+            return unavailableAction(msg)
+        }
         val activity = findActivity(context)
             ?: return Result.failure(IllegalStateException("Activity required to start Play update."))
         val appUpdateManager = manager(context)
